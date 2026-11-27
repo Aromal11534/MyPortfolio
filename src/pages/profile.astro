@@ -1,0 +1,107 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { portfolioContent } from '../data/portfolio';
+
+const { profile, contact, personalDetails, metrics } = portfolioContent;
+---
+
+<Layout title="PROFILE // S. AROMAL" description={personalDetails.bio}>
+  <Header activePath="/profile" />
+
+  <main class="pt-24 pb-16 px-5 sm:px-6 bg-page flex-1">
+    <div class="max-w-6xl mx-auto space-y-8">
+      <!-- Top Breadcrumb -->
+      <div class="flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-dotted border-dotted-theme">
+        <a href="/" class="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-muted hover:text-ink transition-colors">
+          ← BACK TO HOME
+        </a>
+        <div class="flex items-center gap-2.5">
+          <a href={profile.resumePdf} target="_blank" rel="noopener noreferrer" class="btn-nothing-outline px-4 py-2 text-[11px]">
+            DOWNLOAD CV.PDF ↗
+          </a>
+          <a href="/#contact" class="btn-nothing-light px-4 py-2 text-[11px]">
+            CONTACT →
+          </a>
+        </div>
+      </div>
+
+      <!-- Identity Dossier Card -->
+      <section class="nothing-card-elevated dot-matrix-dark p-6 sm:p-9">
+        <div class="grid lg:grid-cols-12 gap-8 lg:items-stretch">
+          <div class="lg:col-span-4 flex justify-center lg:block lg:relative">
+            <div class="w-full max-w-[320px] lg:max-w-none h-80 lg:h-auto lg:absolute lg:inset-0 rounded-[3px] overflow-hidden border border-card-theme bg-inset">
+              <img
+                src={profile.avatar}
+                alt={profile.name}
+                class="lg:absolute lg:inset-0 w-full h-full object-cover object-top grayscale contrast-115"
+                loading="eager"
+              />
+            </div>
+          </div>
+
+          <div class="lg:col-span-8 space-y-6">
+            <div>
+              <p class="font-mono text-[11px] uppercase tracking-widest text-subtle mb-2">
+                PERSONAL DOSSIER // PROFILE
+              </p>
+              <h1 class="font-dot text-4xl sm:text-5xl font-bold uppercase text-ink mb-2">
+                {personalDetails.fullName}
+              </h1>
+              <p class="font-mono text-xs sm:text-sm uppercase tracking-wider text-body">
+                {personalDetails.headline}
+              </p>
+            </div>
+
+            <p class="text-sm sm:text-base text-muted leading-relaxed max-w-2xl">
+              {personalDetails.bio}
+            </p>
+
+            <!-- Personal Coordinates Table -->
+            <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 pt-4 border-t border-dotted border-inset-theme font-mono text-xs">
+              <div>
+                <p class="text-[10px] uppercase tracking-widest text-dim mb-1">BASE LOCATION</p>
+                <p class="text-ink">{personalDetails.baseLocations}</p>
+              </div>
+              <div>
+                <p class="text-[10px] uppercase tracking-widest text-dim mb-1">TIMEZONE</p>
+                <p class="text-ink">{profile.timezone}</p>
+              </div>
+              <div>
+                <p class="text-[10px] uppercase tracking-widest text-dim mb-1">EMAIL</p>
+                <a href={`mailto:${contact.email}`} class="text-ink hover:underline break-all">{contact.email}</a>
+              </div>
+              <div>
+                <p class="text-[10px] uppercase tracking-widest text-dim mb-1">INSTAGRAM</p>
+                <a href={contact.instagram} target="_blank" rel="noopener noreferrer" class="text-ink hover:underline">
+                  @{contact.instagramHandle} ↗
+                </a>
+              </div>
+              <div>
+                <p class="text-[10px] uppercase tracking-widest text-dim mb-1">GITHUB</p>
+                <a href={contact.github} target="_blank" rel="noopener noreferrer" class="text-ink hover:underline">github.com/Aromal11534 ↗</a>
+              </div>
+              <div>
+                <p class="text-[10px] uppercase tracking-widest text-dim mb-1">LINKEDIN</p>
+                <a href={contact.linkedin} target="_blank" rel="noopener noreferrer" class="text-ink hover:underline">linkedin.com/in/s-aromal ↗</a>
+              </div>
+            </div>
+
+            <!-- Telemetry -->
+            <div class="nothing-card grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-dotted divide-[var(--border-dotted)]">
+              {metrics.map((m) => (
+                <div class="px-4 py-3">
+                  <p class="font-dot text-2xl font-bold text-ink">{m.value}</p>
+                  <p class="font-mono text-[10px] uppercase tracking-widest text-subtle mt-0.5">{m.label}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <Footer />
+</Layout>

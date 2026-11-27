@@ -1,9 +1,27 @@
 ---
-// src/components/Footer.astro
+import { portfolioContent } from '../data/portfolio';
+const year = new Date().getFullYear();
 ---
 
-<footer class="border-t border-zinc-100 dark:border-zinc-900">
-  <div class="max-w-6xl mx-auto px-6 py-8 flex flex-col sm:flex-row items-center justify-between gap-4">
-    <p class="text-sm text-zinc-400">© <span id="yr"></span> S. Aromal. All rights reserved.</p>
+<footer class="border-t border-dotted border-dotted-theme bg-page py-10 px-5 sm:px-6">
+  <div class="max-w-6xl mx-auto flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+    <div class="flex items-center gap-2.5 font-mono text-xs text-muted">
+      <span class="led-dot" aria-hidden="true"></span>
+      <span class="font-semibold text-ink">S. AROMAL</span>
+      <span>//</span>
+      <span>KERALA, IN · SYNCIFY EDUTECH</span>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-5 font-mono text-xs uppercase tracking-wider text-muted">
+      <a href={portfolioContent.contact.github} target="_blank" rel="noopener noreferrer" class="hover:text-ink transition-colors">GitHub</a>
+      <a href={portfolioContent.contact.linkedin} target="_blank" rel="noopener noreferrer" class="hover:text-ink transition-colors">LinkedIn</a>
+      <a href={portfolioContent.contact.syncify} target="_blank" rel="noopener noreferrer" class="hover:text-ink transition-colors">Syncify</a>
+      <a href={`mailto:${portfolioContent.contact.email}`} class="hover:text-ink transition-colors">Email</a>
+      <a href="/#hero" class="text-ink font-semibold">TOP ↑</a>
+    </div>
+
+    <p class="font-mono text-xs text-dim">
+      © {year} S. AROMAL
+    </p>
   </div>
 </footer>

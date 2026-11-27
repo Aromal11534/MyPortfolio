@@ -1,0 +1,742 @@
+---
+import { portfolioContent } from '../data/portfolio';
+
+const { profile, personalDetails, contact, githubProjects, projects, capabilities, experience, education, blogArticles } =
+  portfolioContent;
+
+const slug = (s: string) =>
+  s
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+
+const fsSeed = {
+  about: [
+    `${personalDetails.fullName} — ${personalDetails.headline}`,
+    `Location : ${personalDetails.baseLocations} (${profile.timezone})`,
+    `Website  : ${profile.website}`,
+    ``,
+    personalDetails.bio,
+    ``,
+    `Early Hardware / Seminar Work:`,
+    ...personalDetails.earlyProjects.map((p) => `  - ${p}`),
+  ].join('\n'),
+  contact: [
+    `EMAIL      ${contact.email}`,
+    `INSTAGRAM  @${contact.instagramHandle} (${contact.instagram})`,
+    `GITHUB     ${contact.github}`,
+    `LINKEDIN   ${contact.linkedin}`,
+    `SYNCIFY    ${contact.syncify}`,
+  ].join('\n'),
+  skills: JSON.stringify(
+    Object.fromEntries(personalDetails.skillsMatrix.map((g) => [g.group, g.items])),
+    null,
+    2
+  ),
+  resumePath: profile.resumePdf,
+  links: {
+    github: contact.github,
+    linkedin: contact.linkedin,
+    instagram: contact.instagram,
+    syncify: contact.syncify,
+    kiducode: 'https://www.kiducode.com',
+    resume: profile.resumePdf,
+    profile: '/profile',
+    projects: '/projects',
+    'case-study': '/case-study',
+    blog: '/blog',
+  },
+  projectsFiles: [
+    ...projects.map((p) => ({
+      name: `${slug(p.title)}.txt`,
+      content: [
+        `TITLE     ${p.title} (${p.year})`,
+        `CATEGORY  ${p.category} · ${p.subtitle}`,
+        `STACK     ${p.stack.join(', ')}`,
+        ``,
+        p.description,
+        ...(p.highlights ? ['', 'HIGHLIGHTS:', ...p.highlights.map((h) => `  * ${h}`)] : []),
+      ].join('\n'),
+    })),
+    ...githubProjects.map((r) => ({
+      name: `${r.name}.repo`,
+      content: [
+        `REPO        ${r.name}`,
+        `VISIBILITY  ${r.visibility.toUpperCase()}`,
+        `CATEGORY    ${r.category} (${r.year})`,
+        `STACK       ${r.stack.join(', ')}`,
+        `URL         ${r.url || '[PRIVATE REPOSITORY — ACCESS LOCKED]'}`,
+        ``,
+        r.description,
+      ].join('\n'),
+    })),
+  ],
+  experienceFiles: experience.map((e) => ({
+    name: `${slug(e.organization)}.txt`,
+    content: [
+      `ROLE    ${e.role}`,
+      `ORG     ${e.organization}`,
+      `PERIOD  ${e.period} [${e.status}]`,
+      `TAGS    ${e.tags.join(', ')}`,
+      ``,
+      e.description,
+    ].join('\n'),
+  })),
+  educationFiles: [
+    ...education.map((ed) => ({
+      name: `${slug(ed.degree)}.txt`,
+      content: [
+        `DEGREE       ${ed.degree}`,
+        `INSTITUTION  ${ed.institution}`,
+        `PERIOD       ${ed.period}`,
+        `PROJECTS     ${ed.projects.join(', ')}`,
+        ``,
+        ed.description,
+      ].join('\n'),
+    })),
+    {
+      name: 'class-x.txt',
+      content: [
+        `DEGREE       ${personalDetails.highSchool.degree}`,
+        `INSTITUTION  ${personalDetails.highSchool.institution}`,
+        `PERIOD       ${personalDetails.highSchool.period}`,
+        `SCORE        ${personalDetails.highSchool.score}`,
+      ].join('\n'),
+    },
+  ],
+  notesFiles: blogArticles.map((a) => ({
+    name: `${slug(a.title)}.md`,
+    content: [
+      `# ${a.title}`,
+      `Tag: ${a.tag} | Date: ${a.date} | Read: ${a.readTime}`,
+      ``,
+      a.summary,
+      ...(a.body ? ['', ...a.body] : []),
+    ].join('\n'),
+  })),
+  domains: capabilities.map((c) => `${c.id} ${c.title}: ${c.tags.join(', ')}`),
+  repoCount: githubProjects.length,
+};
+---
+
+<aside
+  id="peel-terminal-drawer"
+  data-seed={JSON.stringify(fsSeed)}
+  aria-label="Full Screen Linux Terminal"
+  class="fixed inset-0 w-screen h-screen z-50 translate-x-full transition-transform duration-300 ease-out"
+>
+  <!-- Small Peel Tab attached flush to left outer edge (sits at extreme right edge when closed) -->
+  <button
+    id="peel-terminal-tab"
+    type="button"
+    aria-label="Peel open Linux terminal"
+    aria-expanded="false"
+    title="Peel left or click to open terminal"
+    class="group absolute right-full top-1/2 -translate-y-1/2 w-8 py-3 px-1 bg-[#111114] text-[#F4F4F5] border border-r-0 border-[#2E2E36] hover:border-[#52525B] rounded-l-[3px] shadow-[-6px_6px_20px_rgba(0,0,0,0.45)] flex flex-col items-center justify-center gap-2 cursor-grab active:cursor-grabbing select-none touch-none transition-colors"
+  >
+    <span
+      aria-hidden="true"
+      class="absolute top-0 left-0 w-2 h-2 border-t border-l border-[#52525B] opacity-70 group-hover:opacity-100 pointer-events-none"
+      style="background: linear-gradient(135deg, rgba(255,255,255,0.16) 50%, transparent 50%);"
+    ></span>
+    <span class="w-1.5 h-1.5 rounded-full bg-[#D71921] shrink-0" aria-hidden="true"></span>
+    <span class="font-mono text-[10px] font-semibold tracking-widest text-[#E4E4E7] [writing-mode:vertical-rl] rotate-180 uppercase">
+      TERM
+    </span>
+    <span class="font-mono text-[10px] text-[#A1A1AA] group-hover:text-white transition-colors" aria-hidden="true">
+      &gt;_
+    </span>
+  </button>
+
+  <!-- Full-Screen Black Linux Terminal -->
+  <div class="w-full h-full bg-black text-[#E4E4E7] flex flex-col overflow-hidden font-mono">
+    <!-- Minimal TTY Window Top Strip -->
+    <div class="h-8 px-4 bg-[#0A0A0C] border-b border-[#1E1E24] flex items-center justify-between gap-4 text-[11px] text-[#71717A] select-none shrink-0">
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="w-1.5 h-1.5 rounded-full bg-[#4ADE80] shrink-0" aria-hidden="true"></span>
+        <span id="tty-title" class="truncate text-[#A1A1AA]">aromal@syncify: ~ — bash</span>
+      </div>
+      <div class="flex items-center gap-4 shrink-0">
+        <span class="hidden sm:inline text-[10px] text-[#52525B]">TAB COMPLETE · CTRL+L CLEAR · ESC EXIT</span>
+        <button
+          id="peel-terminal-close"
+          type="button"
+          aria-label="Exit terminal"
+          class="text-[#A1A1AA] hover:text-white transition-colors cursor-pointer"
+        >
+          [exit]
+        </button>
+      </div>
+    </div>
+
+    <!-- Scrollable Linux Console Stream (output + inline flowing bash prompt) -->
+    <div
+      id="tty-screen"
+      class="flex-1 overflow-y-auto px-4 py-3 sm:px-6 sm:py-4 text-[13px] leading-[1.55] bg-black text-[#E4E4E7] cursor-text"
+    >
+      <div id="tty-output" class="space-y-0.5"></div>
+
+      <form id="tty-form" class="flex items-center gap-0 mt-0.5">
+        <span class="shrink-0 select-none whitespace-pre"><span class="text-[#4ADE80] font-semibold">aromal@syncify</span><span class="text-[#A1A1AA]">:</span><span id="tty-cwd" class="text-[#60A5FA] font-semibold">~</span><span class="text-[#E4E4E7]">$ </span></span>
+        <input
+          id="tty-input"
+          type="text"
+          autocomplete="off"
+          autocapitalize="off"
+          spellcheck="false"
+          aria-label="Linux terminal command prompt"
+          class="flex-1 min-w-[8ch] bg-transparent text-[#F4F4F5] caret-[#4ADE80] focus:outline-none p-0 m-0 border-0 font-mono text-[13px]"
+        />
+      </form>
+    </div>
+  </div>
+</aside>
+
+<script is:inline>
+  (function () {
+    var drawer = document.getElementById('peel-terminal-drawer');
+    var tab = document.getElementById('peel-terminal-tab');
+    var closeBtn = document.getElementById('peel-terminal-close');
+    var screen = document.getElementById('tty-screen');
+    var output = document.getElementById('tty-output');
+    var form = document.getElementById('tty-form');
+    var input = document.getElementById('tty-input');
+    var cwdEl = document.getElementById('tty-cwd');
+    var titleEl = document.getElementById('tty-title');
+    if (!drawer || !tab || !screen || !output || !form || !input || !cwdEl) return;
+
+    var seed = {};
+    try { seed = JSON.parse(drawer.getAttribute('data-seed') || '{}'); } catch (e) {}
+
+    // Virtual POSIX filesystem rooted at /home/aromal (~)
+    function makeDir(entries) { return { type: 'dir', entries: entries }; }
+    function makeFile(content) { return { type: 'file', content: content }; }
+
+    var projectEntries = {};
+    (seed.projectsFiles || []).forEach(function (f) { projectEntries[f.name] = makeFile(f.content); });
+    var expEntries = {};
+    (seed.experienceFiles || []).forEach(function (f) { expEntries[f.name] = makeFile(f.content); });
+    var eduEntries = {};
+    (seed.educationFiles || []).forEach(function (f) { eduEntries[f.name] = makeFile(f.content); });
+    var noteEntries = {};
+    (seed.notesFiles || []).forEach(function (f) { noteEntries[f.name] = makeFile(f.content); });
+
+    var rootFs = makeDir({
+      home: makeDir({
+        aromal: makeDir({
+          'about.txt': makeFile(seed.about || ''),
+          'contact.txt': makeFile(seed.contact || ''),
+          'skills.json': makeFile(seed.skills || '{}'),
+          'resume.pdf': makeFile('PDF Document: ' + (seed.resumePath || '') + '\nRun `open resume` to view in browser.'),
+          projects: makeDir(projectEntries),
+          experience: makeDir(expEntries),
+          education: makeDir(eduEntries),
+          notes: makeDir(noteEntries),
+        })
+      })
+    });
+
+    var cwdParts = ['home', 'aromal'];
+    var cmdHistory = [];
+    var histIdx = -1;
+    var isOpen = false;
+    var booted = false;
+
+    function formatCwd() {
+      var full = '/' + cwdParts.join('/');
+      if (full === '/home/aromal') return '~';
+      if (full.indexOf('/home/aromal/') === 0) return '~/' + full.slice('/home/aromal/'.length);
+      return full || '/';
+    }
+
+    function updatePromptUi() {
+      var shortCwd = formatCwd();
+      cwdEl.textContent = shortCwd;
+      if (titleEl) titleEl.textContent = 'aromal@syncify: ' + shortCwd + ' — bash';
+    }
+
+    function resolvePath(rawPath) {
+      var p = (rawPath || '').trim();
+      var parts;
+      if (!p || p === '~') {
+        parts = ['home', 'aromal'];
+      } else if (p.indexOf('~/') === 0) {
+        parts = ['home', 'aromal'].concat(p.slice(2).split('/').filter(Boolean));
+      } else if (p.charAt(0) === '/') {
+        parts = p.split('/').filter(Boolean);
+      } else {
+        parts = cwdParts.slice().concat(p.split('/').filter(Boolean));
+      }
+      var clean = [];
+      for (var i = 0; i < parts.length; i++) {
+        if (parts[i] === '.' || !parts[i]) continue;
+        if (parts[i] === '..') clean.pop();
+        else clean.push(parts[i]);
+      }
+      var node = rootFs;
+      for (var j = 0; j < clean.length; j++) {
+        if (!node || node.type !== 'dir' || !node.entries[clean[j]]) return null;
+        node = node.entries[clean[j]];
+      }
+      return { parts: clean, node: node };
+    }
+
+    function scrollBottom() {
+      screen.scrollTop = screen.scrollHeight;
+    }
+
+    function printText(text, cls) {
+      var pre = document.createElement('div');
+      pre.className = 'whitespace-pre-wrap break-words ' + (cls || 'text-[#D4D4D8]');
+      pre.textContent = text;
+      output.appendChild(pre);
+      scrollBottom();
+    }
+
+    function printHtml(html) {
+      var div = document.createElement('div');
+      div.className = 'whitespace-pre-wrap break-words';
+      div.innerHTML = html;
+      output.appendChild(div);
+      scrollBottom();
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function printMotd() {
+      if (booted) return;
+      booted = true;
+      printText('Ubuntu 24.04.1 LTS syncify-node tty1', 'text-[#A1A1AA]');
+      printText('Kernel: Linux 6.8.0-syncify-generic x86_64', 'text-[#71717A]');
+      printText('');
+      printText('Welcome, visitor. Type `help` for commands or `ls` to explore /home/aromal.', 'text-[#E4E4E7]');
+      printText('');
+    }
+
+    function setOpen(next) {
+      isOpen = next;
+      drawer.style.transition = '';
+      drawer.style.transform = '';
+      if (isOpen) {
+        printMotd();
+        drawer.classList.remove('translate-x-full');
+        drawer.classList.add('translate-x-0');
+        tab.setAttribute('aria-expanded', 'true');
+        document.body.style.overflow = 'hidden';
+        setTimeout(function () { input.focus(); scrollBottom(); }, 180);
+      } else {
+        drawer.classList.remove('translate-x-0');
+        drawer.classList.add('translate-x-full');
+        tab.setAttribute('aria-expanded', 'false');
+        document.body.style.overflow = '';
+      }
+    }
+
+    var builtins = {
+      help: function () {
+        printText([
+          'GNU bash, version 5.2.21(1)-release (x86_64-pc-linux-gnu)',
+          '',
+          'Filesystem:',
+          '  ls [dir] [-la]   List directory contents (ll alias)',
+          '  cd <dir>         Change directory (~, .., projects, experience, education, notes)',
+          '  pwd              Print working directory',
+          '  cat <file>       Display file contents',
+          '  head <file>      Show first 10 lines of a file',
+          '  grep <term>      Search across all files in ~',
+          '  tree             Display directory tree',
+          '',
+          'System & Portfolio:',
+          '  neofetch         System & stack summary',
+          '  whoami | id      Current user identity',
+          '  uname [-a]       Kernel & platform info',
+          '  open <target>    Open github, linkedin, instagram, syncify, kiducode, resume, profile, blog',
+          '  kiducode         Go to kiducode.com',
+          '  syncify          Go to syncify.in',
+          '  theme [dark|light] Switch site theme',
+          '  history          Command history',
+          '  clear (Ctrl+L)   Clear terminal screen',
+          '  exit (Esc)       Close terminal and return to page',
+        ].join('\n'), 'text-[#D4D4D8]');
+      },
+      pwd: function () {
+        printText('/' + cwdParts.join('/'));
+      },
+      whoami: function () {
+        printText('aromal');
+      },
+      id: function () {
+        printText('uid=1000(aromal) gid=1000(aromal) groups=1000(aromal),27(sudo),999(docker)');
+      },
+      hostname: function () {
+        printText('syncify-node');
+      },
+      uname: function (args) {
+        if (args.indexOf('-a') !== -1) {
+          printText('Linux syncify-node 6.8.0-45-generic #45-Ubuntu SMP PREEMPT_DYNAMIC x86_64 GNU/Linux');
+        } else {
+          printText('Linux');
+        }
+      },
+      date: function () {
+        printText(new Date().toString());
+      },
+      uptime: function () {
+        printText(' 23:08:00 up 42 days, 11:34,  1 user,  load average: 0.14, 0.19, 0.12');
+      },
+      echo: function (args) {
+        printText(args.join(' '));
+      },
+      history: function () {
+        if (!cmdHistory.length) return;
+        printText(cmdHistory.map(function (c, i) { return '  ' + String(i + 1).padStart(3, ' ') + '  ' + c; }).join('\n'));
+      },
+      ls: function (args) {
+        var longMode = false;
+        var showHidden = false;
+        var target = '';
+        args.forEach(function (a) {
+          if (a.charAt(0) === '-') {
+            if (a.indexOf('l') !== -1) longMode = true;
+            if (a.indexOf('a') !== -1) showHidden = true;
+          } else if (!target) {
+            target = a;
+          }
+        });
+        var res = resolvePath(target || '.');
+        if (!res) {
+          printText('ls: cannot access \'' + target + '\': No such file or directory', 'text-[#F87171]');
+          return;
+        }
+        if (res.node.type === 'file') {
+          printText(target || res.parts[res.parts.length - 1]);
+          return;
+        }
+        var names = Object.keys(res.node.entries).sort();
+        if (longMode) {
+          var lines = [];
+          if (showHidden) {
+            lines.push('<span class="text-[#71717A]">drwxr-xr-x  aromal aromal  4096</span> <span class="text-[#60A5FA] font-semibold">.</span>');
+            lines.push('<span class="text-[#71717A]">drwxr-xr-x  aromal aromal  4096</span> <span class="text-[#60A5FA] font-semibold">..</span>');
+          }
+          names.forEach(function (n) {
+            var entry = res.node.entries[n];
+            if (entry.type === 'dir') {
+              lines.push('<span class="text-[#71717A]">drwxr-xr-x  aromal aromal  4096</span> <span class="text-[#60A5FA] font-semibold">' + escapeHtml(n) + '/</span>');
+            } else {
+              var sz = String((entry.content || '').length).padStart(5, ' ');
+              lines.push('<span class="text-[#71717A]">-rw-r--r--  aromal aromal ' + sz + '</span> <span class="text-[#E4E4E7]">' + escapeHtml(n) + '</span>');
+            }
+          });
+          printHtml(lines.join('\n'));
+        } else {
+          var spans = names.map(function (n) {
+            var entry = res.node.entries[n];
+            return entry.type === 'dir'
+              ? '<span class="text-[#60A5FA] font-semibold">' + escapeHtml(n) + '/</span>'
+              : '<span class="text-[#E4E4E7]">' + escapeHtml(n) + '</span>';
+          });
+          printHtml(spans.join('   '));
+        }
+      },
+      ll: function (args) {
+        builtins.ls(['-la'].concat(args));
+      },
+      cd: function (args) {
+        var target = args[0] || '~';
+        var res = resolvePath(target);
+        if (!res) {
+          printText('bash: cd: ' + target + ': No such file or directory', 'text-[#F87171]');
+          return;
+        }
+        if (res.node.type !== 'dir') {
+          printText('bash: cd: ' + target + ': Not a directory', 'text-[#F87171]');
+          return;
+        }
+        cwdParts = res.parts;
+        updatePromptUi();
+      },
+      cat: function (args) {
+        if (!args[0]) {
+          printText('cat: missing file operand', 'text-[#F87171]');
+          return;
+        }
+        var res = resolvePath(args[0]);
+        if (!res) {
+          printText('cat: ' + args[0] + ': No such file or directory', 'text-[#F87171]');
+          return;
+        }
+        if (res.node.type === 'dir') {
+          printText('cat: ' + args[0] + ': Is a directory', 'text-[#F87171]');
+          return;
+        }
+        printText(res.node.content || '');
+      },
+      head: function (args) {
+        var fileArg = args[args.length - 1];
+        if (!fileArg) {
+          printText('head: missing file operand', 'text-[#F87171]');
+          return;
+        }
+        var res = resolvePath(fileArg);
+        if (!res || res.node.type !== 'file') {
+          printText('head: cannot open \'' + fileArg + '\'', 'text-[#F87171]');
+          return;
+        }
+        printText((res.node.content || '').split('\n').slice(0, 10).join('\n'));
+      },
+      tree: function (args) {
+        var res = resolvePath(args[0] || '.');
+        if (!res || res.node.type !== 'dir') {
+          printText('tree: invalid directory', 'text-[#F87171]');
+          return;
+        }
+        var out = [args[0] || formatCwd()];
+        function walk(dir, prefix) {
+          var keys = Object.keys(dir.entries).sort();
+          keys.forEach(function (k, idx) {
+            var last = idx === keys.length - 1;
+            var branch = last ? '└── ' : '├── ';
+            var child = dir.entries[k];
+            out.push(prefix + branch + k + (child.type === 'dir' ? '/' : ''));
+            if (child.type === 'dir') walk(child, prefix + (last ? '    ' : '│   '));
+          });
+        }
+        walk(res.node, '');
+        printText(out.join('\n'));
+      },
+      grep: function (args) {
+        var term = args[0];
+        if (!term) {
+          printText('usage: grep <pattern>', 'text-[#F87171]');
+          return;
+        }
+        var needle = term.toLowerCase();
+        var hits = [];
+        var home = rootFs.entries.home.entries.aromal;
+        function searchDir(dir, prefix) {
+          Object.keys(dir.entries).forEach(function (k) {
+            var node = dir.entries[k];
+            var p = prefix ? prefix + '/' + k : k;
+            if (node.type === 'dir') {
+              searchDir(node, p);
+            } else if ((node.content || '').toLowerCase().indexOf(needle) !== -1 || k.toLowerCase().indexOf(needle) !== -1) {
+              var line = (node.content || '').split('\n').find(function (l) { return l.toLowerCase().indexOf(needle) !== -1; }) || '';
+              hits.push('<span class="text-[#60A5FA]">' + escapeHtml(p) + '</span>: ' + escapeHtml(line.trim()));
+            }
+          });
+        }
+        searchDir(home, '~');
+        if (!hits.length) printText('no matches for \'' + term + '\'', 'text-[#71717A]');
+        else printHtml(hits.slice(0, 25).join('\n'));
+      },
+      neofetch: function () {
+        var lines = [
+          '<span class="text-[#4ADE80] font-semibold">   _____ ___   </span>   <span class="text-[#4ADE80] font-semibold">aromal</span>@<span class="text-[#4ADE80] font-semibold">syncify</span>',
+          '<span class="text-[#4ADE80] font-semibold">  / ___//   |  </span>   --------------',
+          '<span class="text-[#4ADE80] font-semibold">  \\__ \\/ /| |  </span>   <span class="text-[#60A5FA]">OS</span>: Syncify-OS (Ubuntu 24.04 LTS)',
+          '<span class="text-[#4ADE80] font-semibold"> ___/ / ___ |  </span>   <span class="text-[#60A5FA]">Host</span>: Kerala, IN · UTC+05:30',
+          '<span class="text-[#4ADE80] font-semibold">/____/_/  |_|  </span>   <span class="text-[#60A5FA]">Role</span>: Software Dev &amp; Co-Founder',
+          '                  <span class="text-[#60A5FA]">Shell</span>: bash 5.2.21',
+          '                  <span class="text-[#60A5FA]">Stack</span>: Python, TypeScript, Go, Redis, Docker',
+          '                  <span class="text-[#60A5FA]">Repos</span>: ' + escapeHtml(seed.repoCount || 20) + ' indexed',
+        ];
+        printHtml(lines.join('\n'));
+      },
+      open: function (args) {
+        var target = (args[0] || '').toLowerCase().replace(/\.(pdf|txt|md)$/, '');
+        var links = seed.links || {};
+        if (!target || !links[target]) {
+          printText('open: specify one of: ' + Object.keys(links).join(', '), 'text-[#A1A1AA]');
+          return;
+        }
+        var url = links[target];
+        if (url.charAt(0) === '/' && url.indexOf('.pdf') === -1) {
+          window.location.href = url;
+        } else {
+          window.open(url, '_blank', 'noopener,noreferrer');
+        }
+        printText('Opening ' + url + ' ...', 'text-[#4ADE80]');
+      },
+      kiducode: function () {
+        var url = (seed.links && seed.links.kiducode) || 'https://www.kiducode.com';
+        printText('Navigating to ' + url + ' ...', 'text-[#4ADE80]');
+        window.location.assign(url);
+      },
+      syncify: function () {
+        var url = (seed.links && seed.links.syncify) || 'https://www.syncify.in';
+        printText('Navigating to ' + url + ' ...', 'text-[#4ADE80]');
+        window.location.assign(url);
+      },
+      theme: function (args) {
+        var mode = (args[0] || '').toLowerCase();
+        var light;
+        if (mode === 'light' || mode === 'white') {
+          document.documentElement.classList.add('light');
+          light = true;
+        } else if (mode === 'dark') {
+          document.documentElement.classList.remove('light');
+          light = false;
+        } else {
+          light = document.documentElement.classList.toggle('light');
+        }
+        try { localStorage.setItem('nothing-theme', light ? 'light' : 'dark'); } catch (e) {}
+        printText('site theme -> ' + (light ? 'light' : 'dark'), 'text-[#4ADE80]');
+      },
+      clear: function () {
+        output.innerHTML = '';
+      },
+      exit: function () {
+        setOpen(false);
+      },
+      quit: function () {
+        setOpen(false);
+      },
+      logout: function () {
+        setOpen(false);
+      }
+    };
+
+    function runLine(raw) {
+      var trimmed = raw.trim();
+      printHtml(
+        '<span class="text-[#4ADE80] font-semibold">aromal@syncify</span><span class="text-[#A1A1AA]">:</span><span class="text-[#60A5FA] font-semibold">' +
+        escapeHtml(formatCwd()) +
+        '</span><span class="text-[#E4E4E7]">$ </span>' +
+        escapeHtml(raw)
+      );
+      if (!trimmed) return;
+      cmdHistory.push(trimmed);
+      histIdx = -1;
+      var parts = trimmed.split(/\s+/);
+      var cmd = parts[0].toLowerCase();
+      var args = parts.slice(1);
+      if (builtins[cmd]) {
+        builtins[cmd](args);
+      } else {
+        printText('bash: ' + cmd + ': command not found', 'text-[#F87171]');
+      }
+    }
+
+    // Peel / drag physics across full viewport width
+    var dragging = false;
+    var moved = false;
+    var startX = 0;
+    var currentPx = 0;
+
+    tab.addEventListener('pointerdown', function (e) {
+      dragging = true;
+      moved = false;
+      startX = e.clientX;
+      var w = drawer.offsetWidth || window.innerWidth;
+      currentPx = isOpen ? w : 0;
+      drawer.style.transition = 'none';
+    });
+
+    window.addEventListener('pointermove', function (e) {
+      if (!dragging) return;
+      var dx = startX - e.clientX;
+      if (Math.abs(dx) > 4) moved = true;
+      if (!moved) return;
+      var w = drawer.offsetWidth || window.innerWidth;
+      var base = isOpen ? w : 0;
+      currentPx = Math.max(0, Math.min(w, base + dx));
+      var tx = Math.max(0, w - currentPx);
+      drawer.style.transform = 'translateX(' + tx + 'px)';
+    });
+
+    window.addEventListener('pointerup', function () {
+      if (!dragging) return;
+      dragging = false;
+      if (!moved) {
+        setOpen(!isOpen);
+        return;
+      }
+      var w = drawer.offsetWidth || window.innerWidth;
+      var threshold = isOpen ? w * 0.85 : Math.min(120, w * 0.2);
+      setOpen(currentPx >= threshold);
+    });
+
+    window.addEventListener('pointercancel', function () {
+      if (!dragging) return;
+      dragging = false;
+      setOpen(isOpen);
+    });
+
+    if (closeBtn) {
+      closeBtn.addEventListener('click', function () { setOpen(false); });
+    }
+
+    screen.addEventListener('click', function () {
+      var sel = window.getSelection ? window.getSelection().toString() : '';
+      if (!sel) input.focus();
+    });
+
+    window.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && isOpen) {
+        setOpen(false);
+      }
+    });
+
+    input.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowUp' && cmdHistory.length) {
+        e.preventDefault();
+        histIdx = histIdx <= 0 ? cmdHistory.length - 1 : histIdx - 1;
+        input.value = cmdHistory[histIdx] || '';
+      } else if (e.key === 'ArrowDown' && cmdHistory.length) {
+        e.preventDefault();
+        histIdx = histIdx >= cmdHistory.length - 1 ? -1 : histIdx + 1;
+        input.value = histIdx === -1 ? '' : (cmdHistory[histIdx] || '');
+      } else if (e.key === 'l' && e.ctrlKey) {
+        e.preventDefault();
+        output.innerHTML = '';
+      } else if (e.key === 'c' && e.ctrlKey) {
+        e.preventDefault();
+        printHtml(
+          '<span class="text-[#4ADE80] font-semibold">aromal@syncify</span><span class="text-[#A1A1AA]">:</span><span class="text-[#60A5FA] font-semibold">' +
+          escapeHtml(formatCwd()) +
+          '</span><span class="text-[#E4E4E7]">$ </span>' +
+          escapeHtml(input.value) +
+          '^C'
+        );
+        input.value = '';
+      } else if (e.key === 'd' && e.ctrlKey && !input.value) {
+        e.preventDefault();
+        setOpen(false);
+      } else if (e.key === 'Tab') {
+        e.preventDefault();
+        var val = input.value;
+        var tokens = val.split(/\s+/);
+        if (tokens.length <= 1 && val.indexOf(' ') === -1) {
+          var match = Object.keys(builtins).filter(function (c) { return c.indexOf(tokens[0]) === 0; });
+          if (match.length === 1) input.value = match[0] + ' ';
+        } else {
+          var last = tokens[tokens.length - 1] || '';
+          var slashIdx = last.lastIndexOf('/');
+          var dirPart = slashIdx >= 0 ? last.slice(0, slashIdx + 1) : '';
+          var basePart = slashIdx >= 0 ? last.slice(slashIdx + 1) : last;
+          var dirRes = resolvePath(dirPart || '.');
+          if (dirRes && dirRes.node.type === 'dir') {
+            var matches = Object.keys(dirRes.node.entries).filter(function (n) { return n.indexOf(basePart) === 0; });
+            if (matches.length === 1) {
+              var picked = matches[0] + (dirRes.node.entries[matches[0]].type === 'dir' ? '/' : '');
+              tokens[tokens.length - 1] = dirPart + picked;
+              input.value = tokens.join(' ');
+            } else if (matches.length > 1) {
+              printText(matches.join('   '), 'text-[#A1A1AA]');
+            }
+          }
+        }
+      }
+    });
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var raw = input.value;
+      input.value = '';
+      runLine(raw);
+    });
+  })();
+</script>
