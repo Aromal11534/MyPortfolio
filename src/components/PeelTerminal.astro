@@ -125,67 +125,55 @@ const fsSeed = {
   aria-label="Full Screen Linux Terminal"
   class="fixed inset-0 w-screen h-screen z-50 translate-x-full transition-transform duration-300 ease-out"
 >
-  <!-- Small Peel Tab attached flush to left outer edge (sits at extreme right edge when closed) -->
+  <!-- Minimal Edge Tab -->
   <button
     id="peel-terminal-tab"
     type="button"
-    aria-label="Peel open Linux terminal"
+    aria-label="Open terminal"
     aria-expanded="false"
-    title="Peel left or click to open terminal"
-    class="group absolute right-full top-1/2 -translate-y-1/2 w-8 py-3 px-1 bg-[#111114] text-[#F4F4F5] border border-r-0 border-[#2E2E36] hover:border-[#52525B] rounded-l-[3px] shadow-[-6px_6px_20px_rgba(0,0,0,0.45)] flex flex-col items-center justify-center gap-2 cursor-grab active:cursor-grabbing select-none touch-none transition-colors"
+    title="Terminal"
+    class="absolute right-full top-1/2 -translate-y-1/2 w-7 py-2.5 bg-[var(--bg-elevated)] text-[var(--ink-muted)] hover:text-[var(--ink)] border border-r-0 border-[var(--border-elevated)] hover:border-[var(--border-elevated-hover)] rounded-l-[3px] flex items-center justify-center cursor-pointer active:cursor-grabbing select-none touch-none transition-colors"
   >
-    <span
+    <svg
+      class="w-3.5 h-3.5"
+      fill="none"
+      viewBox="0 0 24 24"
+      stroke="currentColor"
+      stroke-width="1.7"
       aria-hidden="true"
-      class="absolute top-0 left-0 w-2 h-2 border-t border-l border-[#52525B] opacity-70 group-hover:opacity-100 pointer-events-none"
-      style="background: linear-gradient(135deg, rgba(255,255,255,0.16) 50%, transparent 50%);"
-    ></span>
-    <span class="w-1.5 h-1.5 rounded-full bg-[#D71921] shrink-0" aria-hidden="true"></span>
-    <span class="font-mono text-[10px] font-semibold tracking-widest text-[#E4E4E7] [writing-mode:vertical-rl] rotate-180 uppercase">
-      TERM
-    </span>
-    <span class="font-mono text-[10px] text-[#A1A1AA] group-hover:text-white transition-colors" aria-hidden="true">
-      &gt;_
-    </span>
+    >
+      <path stroke-linecap="round" stroke-linejoin="round" d="M6 8l4 4-4 4M12 16h6" />
+    </svg>
   </button>
 
-  <!-- Full-Screen Black Linux Terminal -->
-  <div class="w-full h-full bg-black text-[#E4E4E7] flex flex-col overflow-hidden font-mono">
-    <!-- Minimal TTY Window Top Strip -->
-    <div class="h-8 px-4 bg-[#0A0A0C] border-b border-[#1E1E24] flex items-center justify-between gap-4 text-[11px] text-[#71717A] select-none shrink-0">
-      <div class="flex items-center gap-2 min-w-0">
-        <span class="w-1.5 h-1.5 rounded-full bg-[#4ADE80] shrink-0" aria-hidden="true"></span>
-        <span id="tty-title" class="truncate text-[#A1A1AA]">aromal@syncify: ~ — bash</span>
-      </div>
-      <div class="flex items-center gap-4 shrink-0">
-        <span class="hidden sm:inline text-[10px] text-[#52525B]">TAB COMPLETE · CTRL+L CLEAR · ESC EXIT</span>
-        <button
-          id="peel-terminal-close"
-          type="button"
-          aria-label="Exit terminal"
-          class="text-[#A1A1AA] hover:text-white transition-colors cursor-pointer"
-        >
-          [exit]
-        </button>
-      </div>
-    </div>
+  <!-- Full-Screen Black Terminal -->
+  <div class="relative w-full h-full bg-black text-[#E4E4E7] flex flex-col overflow-hidden font-mono">
+    <button
+      id="peel-terminal-close"
+      type="button"
+      aria-label="Exit terminal"
+      class="absolute top-3 right-4 z-10 text-xs text-[#52525B] hover:text-[#E4E4E7] transition-colors cursor-pointer select-none"
+    >
+      exit
+    </button>
 
-    <!-- Scrollable Linux Console Stream (output + inline flowing bash prompt) -->
+    <!-- Scrollable Console Stream (output + inline bash prompt) -->
     <div
       id="tty-screen"
-      class="flex-1 overflow-y-auto px-4 py-3 sm:px-6 sm:py-4 text-[13px] leading-[1.55] bg-black text-[#E4E4E7] cursor-text"
+      class="flex-1 overflow-y-auto p-4 sm:p-5 text-[13px] leading-[1.55] bg-black text-[#E4E4E7] cursor-text"
     >
-      <div id="tty-output" class="space-y-0.5"></div>
+      <div id="tty-output" class="space-y-0.5 pr-12"></div>
 
       <form id="tty-form" class="flex items-center gap-0 mt-0.5">
-        <span class="shrink-0 select-none whitespace-pre"><span class="text-[#4ADE80] font-semibold">aromal@syncify</span><span class="text-[#A1A1AA]">:</span><span id="tty-cwd" class="text-[#60A5FA] font-semibold">~</span><span class="text-[#E4E4E7]">$ </span></span>
+        <span class="shrink-0 select-none whitespace-pre"><span class="text-[#4ADE80]">aromal@syncify</span>:<span id="tty-cwd" class="text-[#60A5FA]">~</span>$ </span>
         <input
           id="tty-input"
           type="text"
           autocomplete="off"
           autocapitalize="off"
           spellcheck="false"
-          aria-label="Linux terminal command prompt"
-          class="flex-1 min-w-[8ch] bg-transparent text-[#F4F4F5] caret-[#4ADE80] focus:outline-none p-0 m-0 border-0 font-mono text-[13px]"
+          aria-label="Terminal prompt"
+          class="flex-1 min-w-[8ch] bg-transparent text-[#E4E4E7] caret-[#E4E4E7] focus:outline-none p-0 m-0 border-0 font-mono text-[13px]"
         />
       </form>
     </div>
@@ -308,11 +296,7 @@ const fsSeed = {
     function printMotd() {
       if (booted) return;
       booted = true;
-      printText('Ubuntu 24.04.1 LTS syncify-node tty1', 'text-[#A1A1AA]');
-      printText('Kernel: Linux 6.8.0-syncify-generic x86_64', 'text-[#71717A]');
-      printText('');
-      printText('Welcome, visitor. Type `help` for commands or `ls` to explore /home/aromal.', 'text-[#E4E4E7]');
-      printText('');
+      printText('Last login: ' + new Date().toDateString() + ' on tty1', 'text-[#71717A]');
     }
 
     function setOpen(next) {

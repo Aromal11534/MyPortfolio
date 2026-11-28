@@ -9,6 +9,12 @@ const { profile, contact, metrics, projects, githubProjects, capabilities, exper
 const flagship = projects[0];
 const publicRepoCount = githubProjects.filter((r) => r.visibility === "Public").length;
 const privateRepoCount = githubProjects.filter((r) => r.visibility === "Private").length;
+const heroDomains = [
+  { code: '01', name: 'SYSTEM DESIGN', spec: 'Multi-Tenancy · Redis Caching · RBAC · High Throughput', note: 'Fault-tolerant backend architectures built for burst traffic.' },
+  { code: '02', name: 'AI AGENTS', spec: 'LLM Workflows · Autonomous CLI · OpenCV · Python', note: 'Agentic developer pipelines and intelligent evaluation engines.' },
+  { code: '03', name: 'MICROSERVICES', spec: 'Node.js · Event Queues · WebSockets · REST/RPC', note: 'Decoupled worker services, real-time messaging, and caching tiers.' },
+  { code: '04', name: 'TOOLS & IOT', spec: 'CLI Tooling · Astro · ESP32 · Linux / POSIX', note: 'Open-source developer utilities and embedded edge telemetry.' },
+];
 ---
 
 <Layout title="S. AROMAL — Distributed Systems, Microservices, AI Agents & Developer Tools" xData="app()" xInit="init()">
@@ -67,15 +73,7 @@ const privateRepoCount = githubProjects.filter((r) => r.visibility === "Private"
           <!-- Right: Tall Rectangular Hardware Profile Card -->
           <div class="lg:col-span-5 flex justify-center lg:block lg:relative">
             <div
-              x-data="{
-                tab: 0,
-                domains: [
-                  { code: '01', name: 'SYSTEM DESIGN', spec: 'Multi-Tenancy · Redis Caching · RBAC · High Throughput', note: 'Fault-tolerant backend architectures built for burst traffic.' },
-                  { code: '02', name: 'AI AGENTS', spec: 'LLM Workflows · Autonomous CLI · OpenCV · Python', note: 'Agentic developer pipelines and intelligent evaluation engines.' },
-                  { code: '03', name: 'MICROSERVICES', spec: 'Node.js · Event Queues · WebSockets · REST/RPC', note: 'Decoupled worker services, real-time messaging, and caching tiers.' },
-                  { code: '04', name: 'TOOLS & IOT', spec: 'CLI Tooling · Astro · ESP32 · Linux / POSIX', note: 'Open-source developer utilities and embedded edge telemetry.' }
-                ]
-              }"
+              x-data={`{ tab: 0, domains: ${JSON.stringify(heroDomains)} }`}
               class="nothing-card-elevated dot-matrix-dark w-full max-w-[360px] lg:absolute lg:inset-y-0 lg:right-0 p-5 flex flex-col justify-between gap-3.5"
             >
               <!-- Large Profile Portrait -->
@@ -86,6 +84,8 @@ const privateRepoCount = githubProjects.filter((r) => r.visibility === "Private"
                     alt={profile.name}
                     class="lg:absolute lg:inset-0 w-full h-full object-cover object-top grayscale contrast-115"
                     loading="eager"
+                    decoding="sync"
+                    fetchpriority="high"
                   />
                 </div>
                 <div class="flex items-center justify-between gap-2 font-mono text-[11px] shrink-0">
@@ -95,21 +95,25 @@ const privateRepoCount = githubProjects.filter((r) => r.visibility === "Private"
               </div>
 
               <div class="grid grid-cols-4 gap-1.5 shrink-0">
-                <template x-for="(d, i) in domains" :key="d.code">
+                {heroDomains.map((d, i) => (
                   <button
                     type="button"
-                    @click="tab = i"
-                    :class="tab === i ? 'bg-[var(--ink)] text-[var(--bg-page)] border-[var(--ink)]' : 'bg-inset text-muted border-dotted-theme hover:text-ink'"
-                    class="py-1.5 rounded-[3px] border font-mono text-[10px] font-semibold uppercase tracking-wider transition-colors cursor-pointer"
-                    x-text="d.code"
-                  ></button>
-                </template>
+                    @click={`tab = ${i}`}
+                    :class={`tab === ${i} ? 'bg-[var(--ink)] text-[var(--bg-page)] border-[var(--ink)]' : 'bg-inset text-muted border-dotted-theme hover:text-ink'`}
+                    class:list={[
+                      'py-1.5 rounded-[3px] border font-mono text-[10px] font-semibold uppercase tracking-wider transition-colors cursor-pointer',
+                      i === 0 ? 'bg-[var(--ink)] text-[var(--bg-page)] border-[var(--ink)]' : 'bg-inset text-muted border-dotted-theme hover:text-ink',
+                    ]}
+                  >
+                    {d.code}
+                  </button>
+                ))}
               </div>
 
               <div class="rounded-[3px] bg-inset border border-dotted border-inset-theme p-3 space-y-1 shrink-0">
-                <p class="font-dot text-sm text-ink tracking-wide" x-text="domains[tab].name"></p>
-                <p class="font-mono text-[10px] text-body truncate" x-text="domains[tab].spec"></p>
-                <p class="text-[11px] text-subtle leading-snug" x-text="domains[tab].note"></p>
+                <p class="font-dot text-sm text-ink tracking-wide" x-text="domains[tab].name">{heroDomains[0].name}</p>
+                <p class="font-mono text-[10px] text-body truncate" x-text="domains[tab].spec">{heroDomains[0].spec}</p>
+                <p class="text-[11px] text-subtle leading-snug min-h-[2.4em]" x-text="domains[tab].note">{heroDomains[0].note}</p>
               </div>
             </div>
           </div>
