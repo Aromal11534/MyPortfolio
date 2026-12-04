@@ -21,11 +21,16 @@ const links = [
   x-data="{
     mm: false,
     isLight: document.documentElement.classList.contains('light'),
-    navOpacity: 1,
-    updateNav() {
-      if (this.mm) { this.navOpacity = 1; return; }
-      const y = window.scrollY || 0;
-      this.navOpacity = Math.max(0, Math.min(1, 1 - y / 160));
+    init() {
+      window.addEventListener('nothing-theme-change', (e) => {
+        this.isLight = Boolean(e && e.detail ? e.detail.light : document.documentElement.classList.contains('light'));
+      });
+      window.addEventListener('storage', (e) => {
+        if (e.key === 'nothing-theme') {
+          this.isLight = e.newValue === 'light';
+          document.documentElement.classList.toggle('light', this.isLight);
+        }
+      });
     },
     toggleTheme() {
       this.isLight = !this.isLight;
@@ -33,16 +38,15 @@ const links = [
       try {
         localStorage.setItem('nothing-theme', this.isLight ? 'light' : 'dark');
       } catch (e) {}
+      window.dispatchEvent(new CustomEvent('nothing-theme-change', { detail: { light: this.isLight } }));
     }
   }"
-  x-init="updateNav(); window.addEventListener('scroll', () => updateNav(), { passive: true })"
-  :style="`opacity: ${navOpacity}; transform: translateY(${(1 - navOpacity) * -8}px);`"
-  class="fixed top-0 inset-x-0 z-50 pt-3.5 pb-1 px-5 sm:px-6 pointer-events-none transition-[opacity,transform] duration-150 ease-out"
+  @keydown.escape.window="mm = false"
+  class="fixed top-0 inset-x-0 z-50 pt-3.5 pb-1 px-5 sm:px-6 pointer-events-none"
 >
   <!-- Nothing-style Floating Translucent Glassmorphic Bar matching Profile Card -->
   <nav
-    :class="navOpacity < 0.08 && !mm ? 'pointer-events-none' : 'pointer-events-auto'"
-    class="mx-auto max-w-6xl h-11 nothing-nav backdrop-blur-2xl backdrop-saturate-150 dot-matrix-dark rounded-[3px] px-4 sm:px-5 flex items-center justify-between gap-6"
+    class="pointer-events-auto mx-auto max-w-6xl h-11 nothing-nav backdrop-blur-2xl backdrop-saturate-150 dot-matrix-dark rounded-[3px] px-4 sm:px-5 flex items-center justify-between gap-6"
     aria-label="Main navigation"
   >
     <!-- Left Dot-Matrix Brand -->

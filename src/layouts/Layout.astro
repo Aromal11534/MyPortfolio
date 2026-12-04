@@ -15,6 +15,8 @@ const {
   xData = '{}',
   xInit,
 } = Astro.props;
+
+const canonicalUrl = new URL(Astro.url.pathname, Astro.site ?? 'https://aromal.syncify.in').href;
 ---
 
 <!DOCTYPE html>
@@ -27,7 +29,8 @@ const {
   <meta property="og:title" content={title} />
   <meta property="og:description" content={description} />
   <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://aromal.syncify.in" />
+  <meta property="og:url" content={canonicalUrl} />
+  <link rel="canonical" href={canonicalUrl} />
   <title>{title}</title>
   <link rel="icon" type="image/svg+xml" href="/sa-favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />

@@ -510,6 +510,7 @@ export const portfolioContent = {
 
   blogArticles: [
     {
+      slug: "architecting-multi-tenant-real-time-systems",
       title: "Architecting Multi-Tenant Real-Time Systems: Lessons from Syncify ERP",
       tag: "Architecture",
       date: "Aug 2024",
@@ -517,50 +518,205 @@ export const portfolioContent = {
       summary:
         "How we structured database tenant boundaries, low-latency Redis caching layers, and role-based policies for collegiate campus workloads.",
       body: [
-        "In college environments, user activity is fundamentally bursty. Academic systems experience 90% of their daily load in 15-minute bursts: 9:00 AM attendance marking, 1:00 PM grade releases, and the final 30 minutes of semester exam registration.",
-        "Tenancy options evaluated: (1) Separate Database per Tenant, (2) Separate Schema per Tenant, (3) Shared Database with Tenant Scoping enforced deterministically in ODM/ORM middleware hooks via cryptographically signed tenant context.",
+        "In college environments, user activity is fundamentally bursty. Unlike traditional B2B SaaS where requests distribute evenly across business hours, academic systems experience 90% of their daily load in 15-minute bursts: 9:00 AM attendance marking, 1:00 PM grade releases, and the final 30 minutes of semester exam registration.",
+        "We evaluated three tenancy options: separate database per tenant, separate schema per tenant, and shared database with deterministic tenant scoping enforced in ODM/ORM middleware hooks via cryptographically signed tenant context.",
+        "Never rely on developer discipline to remember tenant filtering in query parameters. Enforce tenant scoping deterministically in database middleware hooks.",
         "Implementing an in-memory Redis cache with invalidation triggers tied to faculty schedule updates dropped database read IOPS by over 65%, lowered average response latency from 340ms to 42ms, and kept server CPU stable under 25% during peak rush.",
+      ],
+      sections: [
+        {
+          paragraphs: [
+            "In college environments, user activity is fundamentally bursty. Unlike traditional B2B SaaS where requests distribute evenly across business hours, academic systems experience 90% of their daily load in 15-minute bursts: 9:00 AM attendance marking, 1:00 PM grade releases, and the final 30 minutes of semester exam registration.",
+          ],
+        },
+        {
+          heading: "The Multi-Tenancy Conundrum",
+          paragraphs: [
+            "We evaluated three tenancy options: separate database per tenant, separate schema per tenant, and shared database with deterministic tenant scoping enforced in ODM/ORM middleware hooks via cryptographically signed tenant context.",
+          ],
+          quote:
+            "Never rely on developer discipline to remember tenant filtering in query parameters. Enforce tenant scoping deterministically in database middleware hooks.",
+        },
+        {
+          heading: "Taming the Read Avalanche with Redis",
+          paragraphs: [
+            "Implementing an in-memory Redis cache with invalidation triggers tied to faculty schedule updates dropped database read IOPS by over 65%, lowered average response latency from 340ms to 42ms, and kept server CPU stable under 25% during peak rush.",
+          ],
+        },
       ],
     },
     {
+      slug: "deploying-low-power-esp32-telemetry-nodes",
       title: "Deploying Low-Power ESP32 Telemetry Nodes with MQTT and AWS IoT Core",
       tag: "Embedded IoT",
       date: "May 2024",
       readTime: "5 min read",
       summary:
         "Designing resilient microclimate monitoring nodes that handle intermittent cellular links and sleep cycling without packet loss.",
+      body: [
+        "Field-deployed ESP32 environmental nodes rarely enjoy stable power or continuous Wi-Fi backhaul. Designing for outdoor and transit telemetry requires treating connectivity drops and brownouts as the default operating state rather than edge cases.",
+        "By sampling sensors in short burst windows, buffering readings in RTC/flash ring queues during link outages, and waking the radio only for batched MQTT publishes over TLS with QoS 1 acknowledgments, average node power draw drops dramatically while preserving delivery guarantees.",
+        "On the ingestion side, AWS IoT Core topic rules decouple telemetry validation from downstream storage so bursts of backfilled packets after a cellular reconnect never overwhelm client-facing dashboards.",
+      ],
+      sections: [
+        {
+          paragraphs: [
+            "Field-deployed ESP32 environmental nodes rarely enjoy stable power or continuous Wi-Fi backhaul. Designing for outdoor and transit telemetry requires treating connectivity drops and brownouts as the default operating state rather than edge cases.",
+          ],
+        },
+        {
+          heading: "Deep Sleep & Store-and-Forward Buffering",
+          paragraphs: [
+            "By sampling sensors in short burst windows, buffering readings in RTC/flash ring queues during link outages, and waking the radio only for batched MQTT publishes over TLS with QoS 1 acknowledgments, average node power draw drops dramatically while preserving delivery guarantees.",
+          ],
+          quote:
+            "An embedded node should never discard a sensor reading just because the uplink is offline; buffer locally and flush chronologically on reconnect.",
+        },
+        {
+          heading: "Resilient Cloud Ingestion",
+          paragraphs: [
+            "On the ingestion side, AWS IoT Core topic rules decouple telemetry validation from downstream storage so bursts of backfilled packets after a cellular reconnect never overwhelm client-facing dashboards.",
+          ],
+        },
+      ],
     },
     {
+      slug: "building-autonomous-workflows-n8n-self-hosted-llm",
       title: "Building Autonomous Workflows with n8n and Self-Hosted LLM APIs",
       tag: "AI & Automation",
       date: "Mar 2024",
       readTime: "8 min read",
       summary:
         "Connecting enterprise webhook events with local language models to orchestrate automated triage and knowledge base updates.",
+      body: [
+        "Most production AI automation fails when teams treat a prompt as an entire backend. Reliable agentic workflows pair deterministic orchestration graphs with bounded, schema-validated model calls.",
+        "Using n8n as the event-driven control plane lets webhooks, cron jobs, and CRM triggers feed structured context into self-hosted LLM endpoints without sending sensitive institutional data to external third-party APIs.",
+        "Enforcing strict JSON schema outputs, confidence thresholds, and explicit human-in-the-loop approval branches ensures automated triage and knowledge base updates remain auditable and safe to iterate on.",
+      ],
+      sections: [
+        {
+          paragraphs: [
+            "Most production AI automation fails when teams treat a prompt as an entire backend. Reliable agentic workflows pair deterministic orchestration graphs with bounded, schema-validated model calls.",
+          ],
+        },
+        {
+          heading: "Deterministic Orchestration Over Monolithic Prompts",
+          paragraphs: [
+            "Using n8n as the event-driven control plane lets webhooks, cron jobs, and CRM triggers feed structured context into self-hosted LLM endpoints without sending sensitive institutional data to external third-party APIs.",
+          ],
+          quote:
+            "Let deterministic workflow nodes own routing, retries, and permissions—keep the model focused on classification, extraction, and synthesis.",
+        },
+        {
+          heading: "Guardrails & Auditability",
+          paragraphs: [
+            "Enforcing strict JSON schema outputs, confidence thresholds, and explicit human-in-the-loop approval branches ensures automated triage and knowledge base updates remain auditable and safe to iterate on.",
+          ],
+        },
+      ],
     },
     {
+      slug: "real-time-3d-browser-webgl-hardware-visualization",
       title: "Real-Time 3D in the Browser: WebGL Hardware Visualization",
       tag: "Graphics & UI",
       date: "Jan 2024",
       readTime: "4 min read",
       summary:
         "Using procedural Three.js geometry, physically-based materials, and deterministic lighting for responsive technical interfaces.",
+      body: [
+        "Heavy 3D CAD assets often stall first paint on portfolio and hardware status pages. Generating clean procedural Three.js primitives in code keeps bundle payloads tiny while giving full programmatic control over motion and LOD.",
+        "Pairing physically-based materials with restrained rim lighting and clamped device-pixel ratios keeps frame times predictable across both desktop GPUs and mid-range mobile devices.",
+        "Respecting prefers-reduced-motion and pausing render loops when the canvas leaves the viewport ensures visual polish never comes at the cost of battery life or responsiveness.",
+      ],
+      sections: [
+        {
+          paragraphs: [
+            "Heavy 3D CAD assets often stall first paint on portfolio and hardware status pages. Generating clean procedural Three.js primitives in code keeps bundle payloads tiny while giving full programmatic control over motion and LOD.",
+          ],
+        },
+        {
+          heading: "Procedural Geometry & Frame Budgets",
+          paragraphs: [
+            "Pairing physically-based materials with restrained rim lighting and clamped device-pixel ratios keeps frame times predictable across both desktop GPUs and mid-range mobile devices.",
+          ],
+        },
+        {
+          heading: "Motion Discipline & Visibility Culling",
+          paragraphs: [
+            "Respecting prefers-reduced-motion and pausing render loops when the canvas leaves the viewport ensures visual polish never comes at the cost of battery life or responsiveness.",
+          ],
+        },
+      ],
     },
     {
+      slug: "teaching-code-to-500-students-pedagogy",
       title: "Teaching Code to 500+ Students: The Pedagogy of Interactive Problem Solving",
       tag: "Education",
       date: "Nov 2023",
       readTime: "5 min read",
       summary:
         "What I learned founding KiduCode and leading campus bootcamps: why immediate visual feedback transforms beginner programmers.",
+      body: [
+        "Beginners rarely quit programming because syntax is hard—they quit because the feedback loop between writing a line of code and seeing something meaningful happen feels abstract and intimidating.",
+        "Across KiduCode and campus IEDC workshops, shifting the first session from boilerplate definitions to live interactive debugging—paired with native Malayalam and Manglish explanations—dramatically lowered the mental barrier to entry.",
+        "When students can reason through problems in the language they think in and immediately inspect outputs in a live terminal or browser canvas, curiosity replaces hesitation.",
+      ],
+      sections: [
+        {
+          paragraphs: [
+            "Beginners rarely quit programming because syntax is hard—they quit because the feedback loop between writing a line of code and seeing something meaningful happen feels abstract and intimidating.",
+          ],
+        },
+        {
+          heading: "Closing the Feedback Loop",
+          paragraphs: [
+            "Across KiduCode and campus IEDC workshops, shifting the first session from boilerplate definitions to live interactive debugging—paired with native Malayalam and Manglish explanations—dramatically lowered the mental barrier to entry.",
+          ],
+          quote:
+            "Code in English. Prompt in Manglish. Think in Malayalam—reduce cognitive translation overhead so learners can focus on logic first.",
+        },
+        {
+          heading: "From Syntax Drills to Real Systems",
+          paragraphs: [
+            "When students can reason through problems in the language they think in and immediately inspect outputs in a live terminal or browser canvas, curiosity replaces hesitation.",
+          ],
+        },
+      ],
     },
     {
+      slug: "microservices-vs-monolith-startups-pragmatic-view",
       title: "Microservices vs Monolith for Fast-Moving Startups: A Pragmatic View",
       tag: "Engineering",
       date: "Sep 2023",
       readTime: "7 min read",
       summary:
         "Why starting with clean modular boundaries in a single deployable repository beats premature distributed orchestration every single time.",
+      body: [
+        "Early-stage engineering teams often inherit distributed-systems complexity long before they have distributed-systems scale. Network hops, version skew, and cross-service debugging slow iteration right when product discovery needs speed.",
+        "A well-structured modular monolith enforces strict domain boundaries at the module and schema level while keeping transactions ACID, deployments atomic, and local debugging trivial.",
+        "Once real profiling identifies an isolated bottleneck—such as async PDF generation, OCR pipelines, or audio streaming nodes—extracting that single boundary into a dedicated microservice becomes straightforward and genuinely justified.",
+      ],
+      sections: [
+        {
+          paragraphs: [
+            "Early-stage engineering teams often inherit distributed-systems complexity long before they have distributed-systems scale. Network hops, version skew, and cross-service debugging slow iteration right when product discovery needs speed.",
+          ],
+        },
+        {
+          heading: "Modular Boundaries Before Network Boundaries",
+          paragraphs: [
+            "A well-structured modular monolith enforces strict domain boundaries at the module and schema level while keeping transactions ACID, deployments atomic, and local debugging trivial.",
+          ],
+          quote:
+            "If you cannot maintain clean module boundaries inside a single codebase, splitting it across ten Docker containers only turns spaghetti code into a distributed outage.",
+        },
+        {
+          heading: "Extracting Services on Evidence",
+          paragraphs: [
+            "Once real profiling identifies an isolated bottleneck—such as async PDF generation, OCR pipelines, or audio streaming nodes—extracting that single boundary into a dedicated microservice becomes straightforward and genuinely justified.",
+          ],
+        },
+      ],
     },
   ],
 

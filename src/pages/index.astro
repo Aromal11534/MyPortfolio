@@ -60,9 +60,16 @@ const heroDomains = [
             </div>
 
             <!-- Enclosed Rectangular Telemetry Module -->
-            <div class="nothing-card grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-dotted divide-[var(--border-dotted)]">
-              {metrics.map((m) => (
-                <div class="px-5 py-4">
+            <div class="nothing-card grid grid-cols-2 sm:grid-cols-4">
+              {metrics.map((m, i) => (
+                <div
+                  class:list={[
+                    'px-5 py-4 border-dotted border-dotted-theme',
+                    i % 2 === 0 && 'border-r',
+                    i < 2 && 'border-b sm:border-b-0',
+                    i === 1 && 'sm:border-r',
+                  ]}
+                >
                   <div class="font-dot text-2xl sm:text-3xl font-bold text-ink">{m.value}</div>
                   <div class="font-mono text-[10px] uppercase tracking-widest text-subtle mt-1">{m.label}</div>
                 </div>
@@ -99,7 +106,7 @@ const heroDomains = [
                   <button
                     type="button"
                     @click={`tab = ${i}`}
-                    :class={`tab === ${i} ? 'bg-[var(--ink)] text-[var(--bg-page)] border-[var(--ink)]' : 'bg-inset text-muted border-dotted-theme hover:text-ink'`}
+                    :class={`{ 'bg-[var(--ink)] text-[var(--bg-page)] border-[var(--ink)]': tab === ${i}, 'bg-inset text-muted border-dotted-theme hover:text-ink': tab !== ${i} }`}
                     class:list={[
                       'py-1.5 rounded-[3px] border font-mono text-[10px] font-semibold uppercase tracking-wider transition-colors cursor-pointer',
                       i === 0 ? 'bg-[var(--ink)] text-[var(--bg-page)] border-[var(--ink)]' : 'bg-inset text-muted border-dotted-theme hover:text-ink',
@@ -225,15 +232,32 @@ const heroDomains = [
               tickerOffset: 0,
               tickerAnimate: true,
               tickerPaused: false,
+              cols: 3,
               timer: null,
+              resetTimer: null,
               repos: [],
               init() {
                 try { this.repos = JSON.parse(this.$el.dataset.repos || '[]'); } catch (e) { this.repos = []; }
+                this.updateCols();
                 this.startTicker();
               },
-              visibleCols() {
+              destroy() {
+                if (this.timer) clearInterval(this.timer);
+                if (this.resetTimer) clearTimeout(this.resetTimer);
+              },
+              calcCols() {
                 if (typeof window === 'undefined') return 3;
                 return window.innerWidth >= 1024 ? 3 : (window.innerWidth >= 768 ? 2 : 1);
+              },
+              updateCols() {
+                const next = this.calcCols();
+                if (next !== this.cols) {
+                  this.cols = next;
+                  const len = this.filteredRepos().length;
+                  if (len <= this.cols || this.tickerOffset >= len) {
+                    this.resetTicker();
+                  }
+                }
               },
               matches(r) {
                 return this.repoFilter === 'all' || r.visibility === this.repoFilter || r.category === this.repoFilter;
@@ -246,11 +270,14 @@ const heroDomains = [
               },
               tickerSlides() {
                 const list = this.filteredRepos();
-                const cols = this.visibleCols();
-                if (list.length <= cols) return list;
-                return list.concat(list.slice(0, cols));
+                if (list.length <= this.cols) return list;
+                return list.concat(list.slice(0, this.cols));
               },
               resetTicker() {
+                if (this.resetTimer) {
+                  clearTimeout(this.resetTimer);
+                  this.resetTimer = null;
+                }
                 this.tickerAnimate = false;
                 this.tickerOffset = 0;
                 requestAnimationFrame(() => {
@@ -270,23 +297,26 @@ const heroDomains = [
                 if (this.timer) clearInterval(this.timer);
                 this.timer = setInterval(() => {
                   const len = this.filteredRepos().length;
-                  if (this.showAllRepos || this.tickerPaused || document.hidden || len <= this.visibleCols()) return;
+                  if (this.showAllRepos || this.tickerPaused || document.hidden || len <= this.cols) return;
+                  if (this.tickerOffset >= len) {
+                    this.resetTicker();
+                    return;
+                  }
                   this.tickerAnimate = true;
                   this.tickerOffset += 1;
                   if (this.tickerOffset >= len) {
-                    setTimeout(() => {
-                      if (this.tickerOffset >= len) {
-                        this.tickerAnimate = false;
-                        this.tickerOffset = 0;
-                        requestAnimationFrame(() => {
-                          requestAnimationFrame(() => { this.tickerAnimate = true; });
-                        });
+                    if (this.resetTimer) clearTimeout(this.resetTimer);
+                    this.resetTimer = setTimeout(() => {
+                      this.resetTimer = null;
+                      if (this.tickerOffset >= this.filteredRepos().length) {
+                        this.resetTicker();
                       }
                     }, 660);
                   }
                 }, 2800);
               }
             }"
+            @resize.window="updateCols()"
             class="pt-6 space-y-6"
           >
             <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-dotted border-dotted-theme">
@@ -312,8 +342,8 @@ const heroDomains = [
                 ].map((f) => (
                   <button
                     type="button"
-                    @click={`setFilter('${f.value}')`}
-                    :class={`repoFilter === '${f.value}' ? 'btn-nothing-light' : 'btn-nothing-outline'`}
+                    @click={`setFilter(${JSON.stringify(f.value)})`}
+                    :class={`repoFilter === ${JSON.stringify(f.value)} ? 'btn-nothing-light' : 'btn-nothing-outline'`}
                     class="px-3 py-1.5 text-[10px] cursor-pointer"
                   >
                     {f.label}
@@ -384,7 +414,7 @@ const heroDomains = [
               </div>
             </div>
 
-            <div x-show="filteredCount() > 3" class="flex justify-center pt-1">
+            <div x-show="filteredCount() > cols" class="flex justify-center pt-1">
               <button
                 type="button"
                 @click="toggleShowAll()"
@@ -550,7 +580,7 @@ const heroDomains = [
 
           <div class="grid md:grid-cols-3 gap-5">
             {blogArticles.slice(0, 3).map((post) => (
-              <a href="/blog-article" class="nothing-card p-6 flex flex-col justify-between group">
+              <a href={`/blog/${post.slug}`} class="nothing-card p-6 flex flex-col justify-between group">
                 <div>
                   <div class="flex items-center justify-between font-mono text-[10px] uppercase tracking-wider text-dim mb-3">
                     <span>{post.tag}</span>
@@ -594,12 +624,13 @@ const heroDomains = [
           </div>
 
           <div class="md:col-span-7">
-            <form id="contact-form" class="space-y-3.5">
+            <form id="contact-form" data-email={contact.email} class="space-y-3.5">
               <div class="grid sm:grid-cols-2 gap-3.5">
                 <input
                   type="text"
                   name="name"
                   required
+                  aria-label="Name"
                   placeholder="NAME"
                   class="w-full px-4 py-3 rounded-[3px] bg-inset border border-inset-theme font-mono text-xs text-ink placeholder:text-dim focus:outline-none focus:border-[var(--ink)] transition-colors"
                 />
@@ -607,6 +638,7 @@ const heroDomains = [
                   type="email"
                   name="email"
                   required
+                  aria-label="Email"
                   placeholder="EMAIL"
                   class="w-full px-4 py-3 rounded-[3px] bg-inset border border-inset-theme font-mono text-xs text-ink placeholder:text-dim focus:outline-none focus:border-[var(--ink)] transition-colors"
                 />
@@ -615,6 +647,7 @@ const heroDomains = [
                 type="text"
                 name="subject"
                 required
+                aria-label="Subject"
                 placeholder="SUBJECT"
                 class="w-full px-4 py-3 rounded-[3px] bg-inset border border-inset-theme font-mono text-xs text-ink placeholder:text-dim focus:outline-none focus:border-[var(--ink)] transition-colors"
               />
@@ -622,6 +655,7 @@ const heroDomains = [
                 name="message"
                 rows="4"
                 required
+                aria-label="Message"
                 placeholder="MESSAGE // PROJECT SCOPE OR INQUIRY..."
                 class="w-full px-4 py-3 rounded-[3px] bg-inset border border-inset-theme font-mono text-xs text-ink placeholder:text-dim focus:outline-none focus:border-[var(--ink)] transition-colors resize-none"
               ></textarea>
@@ -648,13 +682,16 @@ const heroDomains = [
         var ctx = canvas.getContext('2d');
         if (!ctx) return;
 
-        var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var motionQuery = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+        var reduced = Boolean(motionQuery && motionQuery.matches);
         var dpr = Math.min(window.devicePixelRatio || 1, 2);
         var width = 0;
         var height = 0;
         var pitch = 18;
         var mouseX = -9999;
         var mouseY = -9999;
+        var rafId = 0;
+        var isVisible = true;
 
         function resize() {
           var parent = canvas.parentElement;
@@ -666,22 +703,7 @@ const heroDomains = [
           ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         }
 
-        var ro = new ResizeObserver(resize);
-        if (canvas.parentElement) ro.observe(canvas.parentElement);
-        resize();
-
-        window.addEventListener(
-          'pointermove',
-          function (e) {
-            var rect = canvas.getBoundingClientRect();
-            mouseX = e.clientX - rect.left;
-            mouseY = e.clientY - rect.top;
-          },
-          { passive: true }
-        );
-
-        var start = performance.now();
-        function draw(now) {
+        function renderFrame(now) {
           var t = reduced ? 0 : (now - start) * 0.001;
           ctx.clearRect(0, 0, width, height);
 
@@ -720,11 +742,74 @@ const heroDomains = [
               ctx.fill();
             }
           }
-
-          if (!reduced) requestAnimationFrame(draw);
         }
 
-        requestAnimationFrame(draw);
+        function tick(now) {
+          rafId = 0;
+          renderFrame(now);
+          if (!reduced && isVisible && !document.hidden) {
+            rafId = requestAnimationFrame(tick);
+          }
+        }
+
+        function startLoop() {
+          if (rafId) {
+            cancelAnimationFrame(rafId);
+            rafId = 0;
+          }
+          rafId = requestAnimationFrame(tick);
+        }
+
+        var start = performance.now();
+        var ro = new ResizeObserver(function () {
+          resize();
+          if (reduced || !isVisible) renderFrame(performance.now());
+        });
+        if (canvas.parentElement) ro.observe(canvas.parentElement);
+        resize();
+
+        if ('IntersectionObserver' in window && canvas.parentElement) {
+          var io = new IntersectionObserver(
+            function (entries) {
+              isVisible = Boolean(entries[0] && entries[0].isIntersecting);
+              if (isVisible && !reduced && !document.hidden && !rafId) startLoop();
+            },
+            { threshold: 0.01 }
+          );
+          io.observe(canvas.parentElement);
+        }
+
+        window.addEventListener(
+          'pointermove',
+          function (e) {
+            var rect = canvas.getBoundingClientRect();
+            mouseX = e.clientX - rect.left;
+            mouseY = e.clientY - rect.top;
+          },
+          { passive: true }
+        );
+
+        window.addEventListener('nothing-theme-change', function () {
+          renderFrame(performance.now());
+        });
+
+        document.addEventListener('visibilitychange', function () {
+          if (!document.hidden && !reduced && isVisible && !rafId) startLoop();
+        });
+
+        if (motionQuery && motionQuery.addEventListener) {
+          motionQuery.addEventListener('change', function (e) {
+            reduced = e.matches;
+            if (reduced) {
+              if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+              renderFrame(performance.now());
+            } else if (isVisible && !document.hidden) {
+              startLoop();
+            }
+          });
+        }
+
+        startLoop();
       })();
     </script>
 
@@ -733,6 +818,7 @@ const heroDomains = [
         return {
           s: 'hero',
           init() {
+            this.updateSection();
             window.addEventListener(
               'scroll',
               () => {
@@ -751,14 +837,19 @@ const heroDomains = [
                 var email = String(fd.get('email') || '').trim();
                 var subject = String(fd.get('subject') || '').trim();
                 var message = String(fd.get('message') || '').trim();
+                var recipient = contactForm.getAttribute('data-email') || '';
 
                 if (!name || !email || !subject || !message) {
                   if (formNote) formNote.textContent = 'ERR // PLEASE COMPLETE ALL FIELDS.';
                   return;
                 }
+                if (!recipient) {
+                  if (formNote) formNote.textContent = 'ERR // CONTACT CHANNEL NOT CONFIGURED.';
+                  return;
+                }
                 var body = encodeURIComponent(message + '\n\nFrom: ' + name + '\nEmail: ' + email);
                 window.location.href =
-                  'mailto:saromalkrishna11534@gmail.com?subject=' + encodeURIComponent(subject) + '&body=' + body;
+                  'mailto:' + recipient + '?subject=' + encodeURIComponent(subject) + '&body=' + body;
                 if (formNote) formNote.textContent = 'OK // OPENING EMAIL CLIENT WITH DRAFT.';
               });
             }

@@ -5,6 +5,7 @@ import Footer from '../components/Footer.astro';
 import { portfolioContent } from '../data/portfolio';
 
 const { blogArticles } = portfolioContent;
+const categories = ['all', ...new Set(blogArticles.map((a) => a.tag))];
 ---
 
 <Layout title="NOTES // S. AROMAL" xData="{ activeCategory: 'all' }">
@@ -24,11 +25,11 @@ const { blogArticles } = portfolioContent;
         </div>
 
         <div class="flex flex-wrap gap-2">
-          {['all', 'Architecture', 'Embedded IoT', 'AI & Automation'].map((cat) => (
+          {categories.map((cat) => (
             <button
               type="button"
-              @click={`activeCategory = '${cat}'`}
-              :class={`activeCategory === '${cat}' ? 'btn-nothing-light' : 'btn-nothing-outline'`}
+              @click={`activeCategory = ${JSON.stringify(cat)}`}
+              :class={`activeCategory === ${JSON.stringify(cat)} ? 'btn-nothing-light' : 'btn-nothing-outline'`}
               class="px-4 py-2 text-[11px] cursor-pointer"
             >
               {cat === 'all' ? 'ALL' : cat.toUpperCase()}
@@ -40,8 +41,8 @@ const { blogArticles } = portfolioContent;
       <section class="grid md:grid-cols-2 gap-6">
         {blogArticles.map((item) => (
           <a
-            href="/blog-article"
-            x-show={`activeCategory === 'all' || activeCategory === '${item.tag}'`}
+            href={`/blog/${item.slug}`}
+            x-show={`activeCategory === 'all' || activeCategory === ${JSON.stringify(item.tag)}`}
             class="nothing-card p-6 sm:p-7 flex flex-col justify-between group"
           >
             <div>
