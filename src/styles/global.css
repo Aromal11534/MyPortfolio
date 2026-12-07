@@ -39,6 +39,26 @@
     --btn-outline-hover-border: #FFFFFF;
     --dot-color: rgba(255, 255, 255, 0.12);
     --nav-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 12px 32px -8px rgba(0, 0, 0, 0.7);
+    --tty-bg: #000000;
+    --tty-bar: #18181B;
+    --tty-border: #27272A;
+    --tty-btn-bg: #27272A;
+    --tty-btn-hover: #3F3F46;
+    --tty-ink: #E4E4E7;
+    --tty-body: #D4D4D8;
+    --tty-muted: #A1A1AA;
+    --tty-dim: #71717A;
+    --tty-close: #52525B;
+    --tty-green: #4ADE80;
+    --tty-blue: #60A5FA;
+    --tty-red: #F87171;
+    --tty-amber: #FBBF24;
+    --tty-mark-bg: rgba(250, 204, 21, 0.25);
+    --tty-mark-fg: #FEF08A;
+    --tty-inv-bg: #E4E4E7;
+    --tty-inv-fg: #000000;
+    --tty-inv-dim-bg: #52525B;
+    --tty-inv-dim-fg: #000000;
   }
 
   html.light {
@@ -72,6 +92,26 @@
     --btn-outline-hover-border: #0E0E10;
     --dot-color: rgba(14, 14, 16, 0.13);
     --nav-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 10px 28px -10px rgba(14, 14, 16, 0.14);
+    --tty-bg: #FFFFFF;
+    --tty-bar: #F4F4F6;
+    --tty-border: #DCDCE0;
+    --tty-btn-bg: #E4E4E7;
+    --tty-btn-hover: #D4D4D8;
+    --tty-ink: #0E0E10;
+    --tty-body: #27272A;
+    --tty-muted: #52525B;
+    --tty-dim: #71717A;
+    --tty-close: #71717A;
+    --tty-green: #15803D;
+    --tty-blue: #1D4ED8;
+    --tty-red: #DC2626;
+    --tty-amber: #B45309;
+    --tty-mark-bg: #FEF08A;
+    --tty-mark-fg: #0E0E10;
+    --tty-inv-bg: #0E0E10;
+    --tty-inv-fg: #FFFFFF;
+    --tty-inv-dim-bg: #D4D4D8;
+    --tty-inv-dim-fg: #52525B;
   }
 
 

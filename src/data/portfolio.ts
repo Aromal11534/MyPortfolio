@@ -114,8 +114,14 @@ export const portfolioContent = {
       description:
         "Open-source AI coding developer agent with Malayalam and Manglish prompt support. Code in English. Prompt in Manglish. Think in Malayalam.",
       stack: ["AI Agent", "CLI", "NLP", "Open Source"],
+      highlights: [
+        "Malayalam & Manglish natural-language coding prompt support",
+        "Interactive developer CLI built for low cognitive friction",
+        "Open-source TypeScript codebase with companion cloud console & docs",
+      ],
       links: {
         live: "https://www.kiducode.com",
+        github: "https://github.com/Aromal11534/Kiducode",
       },
       assets: {
         logo: "/assets/logos/kiducode.png",

@@ -7,6 +7,7 @@ import { portfolioContent } from "../data/portfolio";
 const { profile, contact, metrics, projects, githubProjects, capabilities, experience, education, certificates, blogArticles } =
   portfolioContent;
 const flagship = projects[0];
+const kiducode = projects[1];
 const publicRepoCount = githubProjects.filter((r) => r.visibility === "Public").length;
 const privateRepoCount = githubProjects.filter((r) => r.visibility === "Private").length;
 const heroDomains = [
@@ -192,12 +193,8 @@ const heroDomains = [
 
               <!-- Spec Counters Box -->
               <div class="lg:col-span-5 rounded-[3px] bg-inset border border-dotted border-inset-theme p-6 space-y-4">
-                <div class="flex items-center justify-between border-b border-dotted border-dotted-theme pb-3 font-mono text-[11px] uppercase tracking-widest text-muted">
+                <div class="border-b border-dotted border-dotted-theme pb-3 font-mono text-[11px] uppercase tracking-widest text-muted">
                   <span>BENCHMARKS</span>
-                  <span class="inline-flex items-center gap-1.5 text-ink">
-                    <span class="led-dot" aria-hidden="true"></span>
-                    <span>LIVE</span>
-                  </span>
                 </div>
                 <div class="grid grid-cols-3 gap-3 border-b border-dotted border-dotted-theme pb-4">
                   <div>
@@ -215,6 +212,78 @@ const heroDomains = [
                 </div>
                 <ul class="space-y-2 text-xs text-muted leading-relaxed">
                   {flagship.highlights?.map((item) => (
+                    <li>• {item}</li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          </article>
+
+          <!-- KiduCode AI Agent Card -->
+          <article class="nothing-card-elevated p-7 sm:p-10">
+            <div class="grid lg:grid-cols-12 gap-8 items-start">
+              <div class="lg:col-span-7 space-y-5">
+                <div class="flex flex-wrap items-center gap-2 font-mono text-[10px] uppercase tracking-widest">
+                  <span class="px-2.5 py-1 rounded-[3px] bg-[var(--ink)] text-[var(--bg-page)] font-semibold">OPEN-SOURCE AI AGENT</span>
+                  <span class="px-2.5 py-1 rounded-[3px] border border-inset-theme text-body">{kiducode.year}</span>
+                  <span class="px-2.5 py-1 rounded-[3px] border border-inset-theme text-muted">{kiducode.category}</span>
+                </div>
+
+                <div class="flex items-center gap-3.5">
+                  <div class="h-11 px-3 rounded-[3px] bg-[#0E0E10] border border-card-theme flex items-center justify-center shrink-0">
+                    <img src={kiducode.assets?.logo} alt="KiduCode logo" class="h-4.5 w-auto object-contain" loading="lazy" />
+                  </div>
+                  <div>
+                    <h3 class="font-display text-2xl sm:text-3xl font-bold text-ink">{kiducode.title}</h3>
+                    <p class="font-mono text-xs text-muted">{kiducode.subtitle}</p>
+                  </div>
+                </div>
+
+                <p class="text-sm sm:text-base text-body leading-relaxed">
+                  {kiducode.description}
+                </p>
+
+                <p class="font-mono text-xs text-subtle pt-1">
+                  STACK // {kiducode.stack.join(' · ')}
+                </p>
+
+                <div class="flex flex-wrap items-center gap-3 pt-2">
+                  <a
+                    href={kiducode.links.live}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="btn-nothing-light px-5 py-2.5"
+                  >
+                    <span>VISIT KIDUCODE.COM</span>
+                    <span>↗</span>
+                  </a>
+                  <a
+                    href={kiducode.links.github}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="btn-nothing-outline px-5 py-2.5"
+                  >
+                    <span>GITHUB REPO</span>
+                    <span>↗</span>
+                  </a>
+                </div>
+              </div>
+
+              <!-- CLI Preview & Highlights Box -->
+              <div class="lg:col-span-5 rounded-[3px] bg-inset border border-dotted border-inset-theme p-6 space-y-4">
+                <div class="border-b border-dotted border-dotted-theme pb-3 font-mono text-[11px] uppercase tracking-widest text-muted">
+                  <span>CLI PREVIEW</span>
+                </div>
+                <div class="rounded-[3px] overflow-hidden border border-card-theme bg-black">
+                  <img
+                    src={kiducode.assets?.previewImage}
+                    alt="KiduCode AI Agent terminal interface"
+                    class="w-full h-auto object-contain"
+                    loading="lazy"
+                  />
+                </div>
+                <ul class="space-y-2 text-xs text-muted leading-relaxed">
+                  {kiducode.highlights?.map((item) => (
                     <li>• {item}</li>
                   ))}
                 </ul>
@@ -600,10 +669,6 @@ const heroDomains = [
         <div id="contact" class="nothing-card-elevated dot-matrix-dark p-7 sm:p-10 grid md:grid-cols-12 gap-8">
           <div class="md:col-span-5 flex flex-col justify-between">
             <div>
-              <div class="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-widest text-muted mb-3">
-                <span class="led-dot" aria-hidden="true"></span>
-                <span>DIRECT CHANNEL</span>
-              </div>
               <h2 class="font-dot text-3xl sm:text-4xl font-bold uppercase text-ink mb-4">
                 LET'S BUILD.
               </h2>

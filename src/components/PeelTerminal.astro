@@ -1,8 +1,19 @@
 ---
 import { portfolioContent } from '../data/portfolio';
 
-const { profile, personalDetails, contact, githubProjects, projects, capabilities, experience, education, blogArticles } =
-  portfolioContent;
+const {
+  profile,
+  personalDetails,
+  contact,
+  githubProjects,
+  projects,
+  capabilities,
+  experience,
+  education,
+  certificates,
+  caseStudy,
+  blogArticles,
+} = portfolioContent;
 
 const slug = (s: string) =>
   s
@@ -10,42 +21,202 @@ const slug = (s: string) =>
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '');
 
+const formatNoteMarkdown = (a: (typeof blogArticles)[number]) => {
+  const lines = [
+    `# ${a.title}`,
+    `Tag: ${a.tag} | Date: ${a.date} | Read: ${a.readTime}`,
+    `URL: /blog/${a.slug}`,
+    ``,
+    a.summary,
+  ];
+  if (a.sections && a.sections.length) {
+    for (const sec of a.sections) {
+      if ('heading' in sec && sec.heading) {
+        lines.push(``, `## ${sec.heading}`);
+      }
+      for (const p of sec.paragraphs) {
+        lines.push(``, p);
+      }
+      if ('quote' in sec && sec.quote) {
+        lines.push(``, `> "${sec.quote}"`);
+      }
+    }
+  } else if (a.body) {
+    lines.push(``, ...a.body);
+  }
+  return lines.join('\n');
+};
+
+const certLinks: Record<string, string> = {};
+const certAliases: Record<string, string> = {
+  'ethical-hacking': certificates[0]?.file || '',
+  'nptel': certificates[1]?.file || '',
+  'joy-of-computing': certificates[1]?.file || '',
+  'iedc': certificates[2]?.file || '',
+  'pacelab': certificates[3]?.file || '',
+  'python-workshop': certificates[4]?.file || '',
+  'codenexus': certificates[4]?.file || '',
+  'cv': profile.resumePdf,
+};
+for (const c of certificates) {
+  certLinks[slug(c.title)] = c.file;
+}
+
+const featuredLinks: Record<string, string> = {};
+for (const p of projects) {
+  const linksObj = 'links' in p && p.links ? p.links : null;
+  const targetUrl =
+    (linksObj && 'live' in linksObj && linksObj.live) ||
+    (linksObj && 'github' in linksObj && linksObj.github) ||
+    (linksObj && 'caseStudy' in linksObj && linksObj.caseStudy) ||
+    '';
+  if (targetUrl) {
+    featuredLinks[slug(p.title)] = targetUrl;
+  }
+}
+
+const repoLinks: Record<string, string> = {};
+for (const r of githubProjects) {
+  if ('url' in r && r.url) {
+    repoLinks[r.name.toLowerCase()] = r.url;
+  }
+}
+
+const noteLinks: Record<string, string> = {};
+for (const a of blogArticles) {
+  noteLinks[a.slug] = `/blog/${a.slug}`;
+}
+
 const fsSeed = {
   about: [
     `${personalDetails.fullName} — ${personalDetails.headline}`,
-    `Location : ${personalDetails.baseLocations} (${profile.timezone})`,
-    `Website  : ${profile.website}`,
+    `Location  : ${personalDetails.baseLocations} (${profile.timezone})`,
+    `Website   : ${profile.website}`,
+    `Languages : ${personalDetails.languages.map((l) => `${l.name} (${l.level})`).join(', ')}`,
+    `Interests : ${personalDetails.interests.join(', ')}`,
     ``,
     personalDetails.bio,
     ``,
-    `Early Hardware / Seminar Work:`,
+    `Early Hardware & Seminar Work:`,
     ...personalDetails.earlyProjects.map((p) => `  - ${p}`),
   ].join('\n'),
   contact: [
     `EMAIL      ${contact.email}`,
+    `PHONE      ${contact.phone}`,
+    `LOCATION   ${personalDetails.baseLocations} (${profile.timezone})`,
     `INSTAGRAM  @${contact.instagramHandle} (${contact.instagram})`,
     `GITHUB     ${contact.github}`,
     `LINKEDIN   ${contact.linkedin}`,
     `SYNCIFY    ${contact.syncify}`,
+    `WEBSITE    ${profile.website}`,
   ].join('\n'),
   skills: JSON.stringify(
     Object.fromEntries(personalDetails.skillsMatrix.map((g) => [g.group, g.items])),
     null,
     2
   ),
+  skillsList: personalDetails.skillsMatrix,
   resumePath: profile.resumePdf,
+  caseStudyText: [
+    `${caseStudy.title}`,
+    `${caseStudy.entity} · ${caseStudy.role}`,
+    `Stack: ${caseStudy.stack} | Impact: ${caseStudy.impact}`,
+    ``,
+    caseStudy.subtitle,
+    ``,
+    `BENCHMARKS:`,
+    ...caseStudy.benchmarks.map((b) => `  - ${b.value}  ${b.label}`),
+    ``,
+    `PILLARS:`,
+    ...caseStudy.pillars.map((p, i) => `  0${i + 1}. ${p.title}: ${p.description}`),
+    ``,
+    `ENGINEERING DECISIONS:`,
+    ...caseStudy.decisions.map((d) => `  * ${d}`),
+    ``,
+    `OUTCOME:`,
+    caseStudy.outcomes,
+  ].join('\n'),
   links: {
+    home: '/',
+    work: '/#work',
+    stack: '/#capabilities',
+    capabilities: '/#capabilities',
+    exp: '/#experience',
+    credentials: '/#education',
+    contact: '/#contact',
+    profile: '/profile',
+    projects: '/projects',
+    'case-study': '/case-study',
+    blog: '/blog',
+    notes: '/blog',
     github: contact.github,
     linkedin: contact.linkedin,
     instagram: contact.instagram,
     syncify: contact.syncify,
     kiducode: 'https://www.kiducode.com',
     resume: profile.resumePdf,
-    profile: '/profile',
-    projects: '/projects',
-    'case-study': '/case-study',
-    blog: '/blog',
+    email: `mailto:${contact.email}`,
+    phone: `tel:${contact.phone.replace(/\s+/g, '')}`,
+    ...certAliases,
+    ...certLinks,
+    ...featuredLinks,
+    ...repoLinks,
+    ...noteLinks,
   },
+  copyTargets: {
+    email: contact.email,
+    phone: contact.phone,
+    github: contact.github,
+    linkedin: contact.linkedin,
+    instagram: contact.instagram,
+    syncify: contact.syncify,
+    kiducode: 'https://www.kiducode.com',
+    website: profile.website,
+  },
+  projectsList: [
+    ...projects.map((p) => {
+      const linksObj = 'links' in p && p.links ? p.links : null;
+      return {
+        kind: 'Featured',
+        name: p.title,
+        visibility: 'Featured',
+        category: p.category,
+        year: p.year,
+        stack: p.stack,
+        description: p.description,
+        url:
+          (linksObj && 'live' in linksObj && linksObj.live) ||
+          (linksObj && 'github' in linksObj && linksObj.github) ||
+          (linksObj && 'caseStudy' in linksObj && linksObj.caseStudy) ||
+          '',
+        openKey: slug(p.title),
+      };
+    }),
+    ...githubProjects.map((r) => ({
+      kind: 'Repo',
+      name: r.name,
+      visibility: r.visibility,
+      category: r.category,
+      year: r.year,
+      stack: r.stack,
+      description: r.description,
+      url: ('url' in r && r.url) || '',
+      openKey: r.name.toLowerCase(),
+    })),
+  ],
+  experienceList: experience,
+  educationList: [...education, { ...personalDetails.highSchool, description: `Score: ${personalDetails.highSchool.score}`, projects: [] }],
+  certificatesList: certificates.map((c) => ({ ...c, key: slug(c.title) })),
+  notesList: blogArticles.map((a, idx) => ({
+    index: idx + 1,
+    slug: a.slug,
+    file: `${slug(a.title)}.md`,
+    title: a.title,
+    tag: a.tag,
+    date: a.date,
+    readTime: a.readTime,
+    summary: a.summary,
+  })),
   projectsFiles: [
     ...projects.map((p) => ({
       name: `${slug(p.title)}.txt`,
@@ -55,7 +226,7 @@ const fsSeed = {
         `STACK     ${p.stack.join(', ')}`,
         ``,
         p.description,
-        ...(p.highlights ? ['', 'HIGHLIGHTS:', ...p.highlights.map((h) => `  * ${h}`)] : []),
+        ...('highlights' in p && p.highlights ? ['', 'HIGHLIGHTS:', ...p.highlights.map((h) => `  * ${h}`)] : []),
       ].join('\n'),
     })),
     ...githubProjects.map((r) => ({
@@ -65,7 +236,7 @@ const fsSeed = {
         `VISIBILITY  ${r.visibility.toUpperCase()}`,
         `CATEGORY    ${r.category} (${r.year})`,
         `STACK       ${r.stack.join(', ')}`,
-        `URL         ${r.url || '[PRIVATE REPOSITORY — ACCESS LOCKED]'}`,
+        `URL         ${('url' in r && r.url) || '[PRIVATE REPOSITORY — ACCESS LOCKED]'}`,
         ``,
         r.description,
       ].join('\n'),
@@ -104,15 +275,20 @@ const fsSeed = {
       ].join('\n'),
     },
   ],
+  certificatesFiles: certificates.map((c) => ({
+    name: `${slug(c.title)}.txt`,
+    content: [
+      `TITLE   ${c.title}`,
+      `ISSUER  ${c.issuer}`,
+      `TAG     ${c.tag}`,
+      `FILE    ${c.file}`,
+      ``,
+      `Run \`open ${slug(c.title)}\` to view this document.`,
+    ].join('\n'),
+  })),
   notesFiles: blogArticles.map((a) => ({
     name: `${slug(a.title)}.md`,
-    content: [
-      `# ${a.title}`,
-      `Tag: ${a.tag} | Date: ${a.date} | Read: ${a.readTime}`,
-      ``,
-      a.summary,
-      ...(a.body ? ['', ...a.body] : []),
-    ].join('\n'),
+    content: formatNoteMarkdown(a),
   })),
   domains: capabilities.map((c) => `${c.id} ${c.title}: ${c.tags.join(', ')}`),
   repoCount: githubProjects.length,
@@ -131,7 +307,7 @@ const fsSeed = {
     type="button"
     aria-label="Open terminal"
     aria-expanded="false"
-    title="Terminal"
+    title="Terminal (Ctrl+`)"
     class="absolute right-full top-1/2 -translate-y-1/2 w-7 py-2.5 bg-[var(--bg-elevated)] text-[var(--ink-muted)] hover:text-[var(--ink)] border border-r-0 border-[var(--border-elevated)] hover:border-[var(--border-elevated-hover)] rounded-l-[3px] flex items-center justify-center cursor-pointer active:cursor-grabbing select-none touch-none transition-colors"
   >
     <svg
@@ -146,13 +322,13 @@ const fsSeed = {
     </svg>
   </button>
 
-  <!-- Full-Screen Black Terminal -->
-  <div id="peel-terminal-panel" inert aria-hidden="true" class="relative w-full h-full bg-black text-[#E4E4E7] flex flex-col overflow-hidden font-mono">
+  <!-- Full-Screen Theme-Aware Terminal -->
+  <div id="peel-terminal-panel" inert aria-hidden="true" class="relative w-full h-full bg-[var(--tty-bg)] text-[var(--tty-ink)] flex flex-col overflow-hidden font-mono transition-colors duration-200">
     <button
       id="peel-terminal-close"
       type="button"
       aria-label="Exit terminal"
-      class="absolute top-3 right-4 z-10 text-xs text-[#52525B] hover:text-[#E4E4E7] transition-colors cursor-pointer select-none"
+      class="absolute top-3 right-4 z-10 text-xs text-[var(--tty-close)] hover:text-[var(--tty-ink)] transition-colors cursor-pointer select-none"
     >
       exit
     </button>
@@ -160,12 +336,12 @@ const fsSeed = {
     <!-- Scrollable Console Stream (output + inline bash prompt) -->
     <div
       id="tty-screen"
-      class="flex-1 overflow-y-auto p-4 sm:p-5 text-[13px] leading-[1.55] bg-black text-[#E4E4E7] cursor-text"
+      class="flex-1 overflow-y-auto p-4 sm:p-5 text-[13px] leading-[1.55] bg-[var(--tty-bg)] text-[var(--tty-ink)] cursor-text transition-colors duration-200"
     >
       <div id="tty-output" class="space-y-0.5 pr-12"></div>
 
       <form id="tty-form" class="flex items-center gap-0 mt-0.5">
-        <span class="shrink-0 select-none whitespace-pre"><span class="text-[#4ADE80]">aromal@syncify</span>:<span id="tty-cwd" class="text-[#60A5FA]">~</span>$ </span>
+        <span class="shrink-0 select-none whitespace-pre"><span class="text-[var(--tty-green)]">aromal@syncify</span>:<span id="tty-cwd" class="text-[var(--tty-blue)]">~</span>$ </span>
         <input
           id="tty-input"
           type="text"
@@ -173,9 +349,63 @@ const fsSeed = {
           autocapitalize="off"
           spellcheck="false"
           aria-label="Terminal prompt"
-          class="flex-1 min-w-[8ch] bg-transparent text-[#E4E4E7] caret-[#E4E4E7] focus:outline-none p-0 m-0 border-0 font-mono text-[13px]"
+          class="flex-1 min-w-[8ch] bg-transparent text-[var(--tty-ink)] caret-[var(--tty-ink)] focus:outline-none p-0 m-0 border-0 font-mono text-[13px]"
         />
       </form>
+    </div>
+
+    <!-- GNU nano Viewer / Editor Overlay -->
+    <div id="tty-nano" class="hidden absolute inset-0 z-20 bg-[var(--tty-bg)] text-[var(--tty-ink)] flex-col font-mono select-none transition-colors duration-200">
+      <div class="bg-[var(--tty-inv-bg)] text-[var(--tty-inv-fg)] px-3 py-0.5 flex items-center justify-between gap-4 text-xs font-semibold shrink-0">
+        <span>GNU nano 7.2</span>
+        <span id="nano-filename" class="truncate"></span>
+        <span id="nano-mode">Read-only</span>
+      </div>
+
+      <textarea
+        id="nano-buffer"
+        readonly
+        spellcheck="false"
+        aria-label="Read-only file viewer"
+        class="flex-1 w-full bg-[var(--tty-bg)] text-[var(--tty-ink)] caret-[var(--tty-ink)] p-3 sm:p-4 text-[13px] leading-[1.55] font-mono resize-none focus:outline-none border-0 select-text transition-colors duration-200"
+      ></textarea>
+
+      <form id="nano-search-form" class="hidden bg-[var(--tty-bar)] border-t border-[var(--tty-border)] px-3 py-1.5 items-center gap-2 text-xs shrink-0">
+        <span class="text-[var(--tty-ink)] font-semibold shrink-0">Search:</span>
+        <input
+          id="nano-search-input"
+          type="text"
+          autocomplete="off"
+          spellcheck="false"
+          aria-label="Search inside file"
+          class="flex-1 bg-transparent text-[var(--tty-ink)] caret-[var(--tty-ink)] focus:outline-none font-mono text-xs"
+        />
+        <span class="text-[var(--tty-dim)] text-[11px] shrink-0">Enter find · Esc cancel</span>
+      </form>
+
+      <div id="nano-save-prompt" class="hidden bg-[var(--tty-bar)] border-t border-[var(--tty-border)] px-3 py-1.5 flex-wrap items-center justify-between gap-2 text-xs shrink-0">
+        <span class="text-[var(--tty-ink)] font-semibold">Save modified buffer to ~/message.txt?</span>
+        <div class="flex items-center gap-2">
+          <button type="button" data-nano-save="yes" class="px-2 py-0.5 bg-[var(--tty-inv-bg)] text-[var(--tty-inv-fg)] font-semibold cursor-pointer">Y Yes</button>
+          <button type="button" data-nano-save="no" class="px-2 py-0.5 bg-[var(--tty-btn-bg)] text-[var(--tty-ink)] hover:bg-[var(--tty-btn-hover)] cursor-pointer">N No</button>
+          <button type="button" data-nano-save="cancel" class="px-2 py-0.5 text-[var(--tty-muted)] hover:text-[var(--tty-ink)] cursor-pointer">Esc Cancel</button>
+        </div>
+      </div>
+
+      <div class="px-3 py-1 flex items-center justify-center shrink-0 min-h-[1.75rem]">
+        <span id="nano-status" class="px-2 py-0.5 bg-[var(--tty-inv-bg)] text-[var(--tty-inv-fg)] text-xs font-semibold empty:hidden"></span>
+      </div>
+
+      <div class="px-3 pb-2.5 pt-1 grid grid-cols-2 sm:grid-cols-4 gap-x-4 gap-y-1 text-xs shrink-0 border-t border-[var(--tty-border)]">
+        <button type="button" data-nano-act="help" class="text-left hover:text-[var(--tty-ink)] text-[var(--tty-muted)] cursor-pointer"><span class="bg-[var(--tty-inv-bg)] text-[var(--tty-inv-fg)] px-1 font-semibold mr-1.5">^G</span>Help</button>
+        <button type="button" data-nano-act="whereis" class="text-left hover:text-[var(--tty-ink)] text-[var(--tty-muted)] cursor-pointer"><span class="bg-[var(--tty-inv-bg)] text-[var(--tty-inv-fg)] px-1 font-semibold mr-1.5">^W</span>Where Is</button>
+        <button id="nano-write-btn" type="button" data-nano-act="write" class="text-left hover:text-[var(--tty-ink)] text-[var(--tty-dim)] cursor-pointer"><span data-nano-key class="bg-[var(--tty-inv-dim-bg)] text-[var(--tty-inv-dim-fg)] px-1 font-semibold mr-1.5">^O</span>Write Out</button>
+        <button type="button" data-nano-act="pos" class="text-left hover:text-[var(--tty-ink)] text-[var(--tty-muted)] cursor-pointer"><span class="bg-[var(--tty-inv-bg)] text-[var(--tty-inv-fg)] px-1 font-semibold mr-1.5">^C</span>Cur Pos</button>
+        <button type="button" data-nano-act="exit" class="text-left hover:text-[var(--tty-ink)] text-[var(--tty-muted)] cursor-pointer"><span class="bg-[var(--tty-inv-bg)] text-[var(--tty-inv-fg)] px-1 font-semibold mr-1.5">^X</span>Exit</button>
+        <button type="button" data-nano-act="prev" class="text-left hover:text-[var(--tty-ink)] text-[var(--tty-muted)] cursor-pointer"><span class="bg-[var(--tty-inv-bg)] text-[var(--tty-inv-fg)] px-1 font-semibold mr-1.5">^Y</span>Prev Page</button>
+        <button type="button" data-nano-act="next" class="text-left hover:text-[var(--tty-ink)] text-[var(--tty-muted)] cursor-pointer"><span class="bg-[var(--tty-inv-bg)] text-[var(--tty-inv-fg)] px-1 font-semibold mr-1.5">^V</span>Next Page</button>
+        <button id="nano-cut-btn" type="button" data-nano-act="cut" class="text-left hover:text-[var(--tty-ink)] text-[var(--tty-dim)] cursor-pointer"><span data-nano-key class="bg-[var(--tty-inv-dim-bg)] text-[var(--tty-inv-dim-fg)] px-1 font-semibold mr-1.5">^K</span>Cut</button>
+      </div>
     </div>
   </div>
 </aside>
@@ -191,58 +421,184 @@ const fsSeed = {
     var form = document.getElementById('tty-form');
     var input = document.getElementById('tty-input');
     var cwdEl = document.getElementById('tty-cwd');
+    var nanoEl = document.getElementById('tty-nano');
+    var nanoFileEl = document.getElementById('nano-filename');
+    var nanoModeEl = document.getElementById('nano-mode');
+    var nanoBuffer = document.getElementById('nano-buffer');
+    var nanoStatus = document.getElementById('nano-status');
+    var nanoSearchForm = document.getElementById('nano-search-form');
+    var nanoSearchInput = document.getElementById('nano-search-input');
+    var nanoSavePrompt = document.getElementById('nano-save-prompt');
+    var nanoWriteBtn = document.getElementById('nano-write-btn');
+    var nanoCutBtn = document.getElementById('nano-cut-btn');
     if (!drawer || !tab || !screen || !output || !form || !input || !cwdEl) return;
+
+    var nanoOpen = false;
+    var nanoSearchOpen = false;
+    var nanoSavePromptOpen = false;
+    var nanoWritable = false;
+    var nanoDirty = false;
+    var nanoSavedInSession = false;
+    var nanoTargetParts = null;
+    var nanoCutBuf = '';
+    var nanoLastQuery = '';
+    var nanoStatusTimer = null;
 
     var seed = {};
     try { seed = JSON.parse(drawer.getAttribute('data-seed') || '{}'); } catch (e) {}
 
-    // Virtual POSIX filesystem rooted at /home/aromal (~)
-    function makeDir(entries) { return { type: 'dir', entries: entries }; }
-    function makeFile(content) { return { type: 'file', content: content }; }
-
-    var projectEntries = {};
-    (seed.projectsFiles || []).forEach(function (f) { projectEntries[f.name] = makeFile(f.content); });
-    var expEntries = {};
-    (seed.experienceFiles || []).forEach(function (f) { expEntries[f.name] = makeFile(f.content); });
-    var eduEntries = {};
-    (seed.educationFiles || []).forEach(function (f) { eduEntries[f.name] = makeFile(f.content); });
-    var noteEntries = {};
-    (seed.notesFiles || []).forEach(function (f) { noteEntries[f.name] = makeFile(f.content); });
-
-    var rootFs = makeDir({
-      home: makeDir({
-        aromal: makeDir({
-          'about.txt': makeFile(seed.about || ''),
-          'contact.txt': makeFile(seed.contact || ''),
-          'skills.json': makeFile(seed.skills || '{}'),
-          'resume.pdf': makeFile('PDF Document: ' + (seed.resumePath || '') + '\nRun `open resume` to view in browser.'),
-          projects: makeDir(projectEntries),
-          experience: makeDir(expEntries),
-          education: makeDir(eduEntries),
-          notes: makeDir(noteEntries),
-        })
-      })
-    });
-
-    var cwdParts = ['home', 'aromal'];
+    var sessionStart = Date.now();
+    var HIST_KEY = 'aromal-tty-history';
     var cmdHistory = [];
+    try {
+      var savedHist = JSON.parse(sessionStorage.getItem(HIST_KEY) || '[]');
+      if (Array.isArray(savedHist)) cmdHistory = savedHist.slice(-100);
+    } catch (e) {}
     var histIdx = -1;
+    var draftLine = '';
     var isOpen = false;
     var booted = false;
 
-    function formatCwd() {
-      var full = '/' + cwdParts.join('/');
+    function makeDir(entries) { return { type: 'dir', entries: entries || {} }; }
+    function makeFile(content) { return { type: 'file', content: String(content || '') }; }
+
+    function mapFiles(list) {
+      var entries = {};
+      (list || []).forEach(function (f) { entries[f.name] = makeFile(f.content); });
+      return entries;
+    }
+
+    var MESSAGE_KEY = 'aromal-tty-message';
+    var LEGACY_HEADER_LINES = [
+      '# Public Message Pad — ~/message.txt',
+      '# Type any message freely below. Ctrl+O / Ctrl+S saves locally, Ctrl+X or Esc exits.',
+      '# Type your message below. Save & exit (Ctrl+X -> Y, or Ctrl+O then Ctrl+X) to open your mail draft.',
+    ];
+    var DEFAULT_MESSAGE = '';
+
+    function stripLegacyHeaders(raw) {
+      return String(raw || '')
+        .split(/\r?\n/)
+        .filter(function (line) {
+          return LEGACY_HEADER_LINES.indexOf(line.trim()) === -1;
+        })
+        .join('\n')
+        .replace(/^\n+/, '');
+    }
+
+    function extractMessageBody(raw) {
+      return stripLegacyHeaders(raw).trim();
+    }
+
+    function dispatchMessageMail(rawText) {
+      var body = extractMessageBody(rawText);
+      if (!body) {
+        outText('nano: ~/message.txt saved (empty message — skipped mail client).', 'text-[var(--tty-dim)]');
+        return false;
+      }
+      var recipient = (seed.copyTargets && seed.copyTargets.email) || '';
+      if (!recipient) {
+        outErr('mail: recipient email not configured.');
+        return false;
+      }
+      var mailUrl =
+        'mailto:' +
+        recipient +
+        '?subject=' +
+        encodeURIComponent('Message from Portfolio Terminal') +
+        '&body=' +
+        encodeURIComponent(body);
+      outText('Opening email client with ~/message.txt content ...', 'text-[var(--tty-green)]');
+      window.location.href = mailUrl;
+      return true;
+    }
+
+    function loadMessageText() {
+      try {
+        var saved = localStorage.getItem(MESSAGE_KEY);
+        if (saved !== null) return stripLegacyHeaders(saved);
+      } catch (e) {}
+      return DEFAULT_MESSAGE;
+    }
+
+    function saveMessageText(text) {
+      try { localStorage.setItem(MESSAGE_KEY, String(text)); } catch (e) {}
+    }
+
+    function isMessagePath(parts) {
+      return Boolean(parts && parts.join('/') === 'home/aromal/message.txt');
+    }
+
+    function buildRootFs() {
+      return makeDir({
+        etc: makeDir({
+          hostname: makeFile('syncify-node\n'),
+          motd: makeFile('S. Aromal — Portfolio CLI\nType `help` for available commands & examples.\n'),
+          'os-release': makeFile('NAME="Ubuntu"\nVERSION="24.04.1 LTS (Noble Numbat)"\nID=ubuntu\nPRETTY_NAME="Ubuntu 24.04.1 LTS"\nHOME_URL="https://aromal.syncify.in"\n'),
+        }),
+        home: makeDir({
+          aromal: makeDir({
+            'about.txt': makeFile(seed.about || ''),
+            'contact.txt': makeFile(seed.contact || ''),
+            'message.txt': makeFile(loadMessageText()),
+            'skills.json': makeFile(seed.skills || '{}'),
+            'case-study.txt': makeFile(seed.caseStudyText || ''),
+            'resume.pdf': makeFile('PDF Document: ' + (seed.resumePath || '') + '\nRun `open resume` to view in browser.'),
+            projects: makeDir(mapFiles(seed.projectsFiles)),
+            experience: makeDir(mapFiles(seed.experienceFiles)),
+            education: makeDir(mapFiles(seed.educationFiles)),
+            certificates: makeDir(mapFiles(seed.certificatesFiles)),
+            notes: makeDir(mapFiles(seed.notesFiles)),
+          }),
+        }),
+        tmp: makeDir({}),
+      });
+    }
+
+    var rootFs = buildRootFs();
+    var cwdParts = ['home', 'aromal'];
+    var oldCwdParts = ['home', 'aromal'];
+    var lastExit = 0;
+
+    var envVars = {
+      USER: 'aromal',
+      HOME: '/home/aromal',
+      SHELL: '/bin/bash',
+      TERM: 'xterm-256color',
+      HOSTNAME: 'syncify-node',
+      TZ: 'UTC+05:30',
+      PWD: '/home/aromal',
+      OLDPWD: '/home/aromal',
+    };
+
+    var aliases = {
+      ll: 'ls -la',
+      cls: 'clear',
+      exp: 'experience',
+      edu: 'education',
+      quit: 'exit',
+      logout: 'exit',
+    };
+
+    function formatCwd(parts) {
+      var p = parts || cwdParts;
+      var full = '/' + p.join('/');
       if (full === '/home/aromal') return '~';
       if (full.indexOf('/home/aromal/') === 0) return '~/' + full.slice('/home/aromal/'.length);
       return full || '/';
     }
 
     function updatePromptUi() {
-      var shortCwd = formatCwd();
-      cwdEl.textContent = shortCwd;
+      envVars.PWD = '/' + cwdParts.join('/');
+      envVars.OLDPWD = '/' + oldCwdParts.join('/');
+      cwdEl.textContent = formatCwd();
     }
 
-    function resolvePath(rawPath) {
+    function saveHistory() {
+      try { sessionStorage.setItem(HIST_KEY, JSON.stringify(cmdHistory.slice(-100))); } catch (e) {}
+    }
+
+    function normalizePathParts(rawPath) {
       var p = (rawPath || '').trim();
       var parts;
       if (!p || p === '~') {
@@ -260,27 +616,95 @@ const fsSeed = {
         if (parts[i] === '..') clean.pop();
         else clean.push(parts[i]);
       }
+      return clean;
+    }
+
+    function getNodeAt(parts) {
       var node = rootFs;
-      for (var j = 0; j < clean.length; j++) {
-        if (!node || node.type !== 'dir' || !node.entries[clean[j]]) return null;
-        node = node.entries[clean[j]];
+      for (var i = 0; i < parts.length; i++) {
+        if (!node || node.type !== 'dir' || !node.entries[parts[i]]) return null;
+        node = node.entries[parts[i]];
       }
+      return node;
+    }
+
+    function resolvePath(rawPath) {
+      var clean = normalizePathParts(rawPath);
+      var node = getNodeAt(clean);
+      if (!node) return null;
       return { parts: clean, node: node };
+    }
+
+    function resolveParent(rawPath) {
+      var clean = normalizePathParts(rawPath);
+      if (!clean.length) return null;
+      var name = clean[clean.length - 1];
+      var parentParts = clean.slice(0, -1);
+      var parent = getNodeAt(parentParts);
+      if (!parent || parent.type !== 'dir') return null;
+      return { parts: clean, parentParts: parentParts, parent: parent, name: name };
+    }
+
+    function globToRegex(pat) {
+      var esc = String(pat).replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*').replace(/\?/g, '.');
+      return new RegExp('^' + esc + '$', 'i');
+    }
+
+    function expandGlobArg(rawArg) {
+      var idx = rawArg.lastIndexOf('/');
+      var dirStr = idx >= 0 ? rawArg.slice(0, idx + 1) : '.';
+      var basePat = idx >= 0 ? rawArg.slice(idx + 1) : rawArg;
+      if (basePat.indexOf('*') === -1 && basePat.indexOf('?') === -1) return [rawArg];
+      var dirRes = resolvePath(dirStr);
+      if (!dirRes || dirRes.node.type !== 'dir') return [rawArg];
+      var rx = globToRegex(basePat);
+      var matches = Object.keys(dirRes.node.entries).sort().filter(function (name) {
+        return rx.test(name);
+      });
+      if (!matches.length) return [rawArg];
+      var prefix = idx >= 0 ? dirStr : '';
+      return matches.map(function (m) { return prefix + m; });
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function safeLink(url, label) {
+      var u = String(url || '');
+      if (!/^(https?:\/\/|\/|mailto:|tel:)/i.test(u)) return escapeHtml(label || u);
+      var isExternal = /^https?:\/\//i.test(u) || /\.pdf$/i.test(u);
+      var attrs = isExternal ? ' target="_blank" rel="noopener noreferrer"' : '';
+      return '<a href="' + escapeHtml(u) + '"' + attrs + ' class="text-[var(--tty-blue)] hover:underline">' + escapeHtml(label || u) + '</a>';
     }
 
     function scrollBottom() {
       screen.scrollTop = screen.scrollHeight;
     }
 
-    function printText(text, cls) {
+    // Active output sink (supports DOM printing, pipelines, and redirection)
+    var activeSink = null;
+
+    function outText(text, cls) {
+      if (activeSink) {
+        activeSink.lines.push(String(text));
+        return;
+      }
       var pre = document.createElement('div');
-      pre.className = 'whitespace-pre-wrap break-words ' + (cls || 'text-[#D4D4D8]');
+      pre.className = 'whitespace-pre-wrap break-words ' + (cls || 'text-[var(--tty-body)]');
       pre.textContent = text;
       output.appendChild(pre);
       scrollBottom();
     }
 
-    function printHtml(html) {
+    function outHtml(html, plainFallback) {
+      if (activeSink) {
+        var plain = plainFallback !== undefined
+          ? String(plainFallback)
+          : String(html).replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').replace(/&quot;/g, '"');
+        activeSink.lines.push(plain);
+        return;
+      }
       var div = document.createElement('div');
       div.className = 'whitespace-pre-wrap break-words';
       div.innerHTML = html;
@@ -288,14 +712,22 @@ const fsSeed = {
       scrollBottom();
     }
 
-    function escapeHtml(s) {
-      return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    function outErr(text) {
+      if (activeSink && activeSink.suppressErr === false) {
+        // Errors always surface to the terminal screen so broken pipes are visible
+      }
+      var pre = document.createElement('div');
+      pre.className = 'whitespace-pre-wrap break-words text-[var(--tty-red)]';
+      pre.textContent = text;
+      output.appendChild(pre);
+      scrollBottom();
     }
 
     function printMotd() {
       if (booted) return;
       booted = true;
-      printText('Last login: ' + new Date().toDateString() + ' on tty1', 'text-[#71717A]');
+      outText('Last login: ' + new Date().toDateString() + ' on tty1', 'text-[var(--tty-dim)]');
+      outHtml('<span class="text-[var(--tty-dim)]">Type <span class="text-[var(--tty-ink)]">help</span> for available commands &amp; examples, or <span class="text-[var(--tty-ink)]">neofetch</span> for an overview.</span>');
     }
 
     function setOpen(next) {
@@ -312,8 +744,9 @@ const fsSeed = {
         drawer.classList.add('translate-x-0');
         tab.setAttribute('aria-expanded', 'true');
         document.body.style.overflow = 'hidden';
-        setTimeout(function () { input.focus(); scrollBottom(); }, 180);
+        setTimeout(function () { (nanoOpen && nanoBuffer ? nanoBuffer : input).focus(); scrollBottom(); }, 180);
       } else {
+        closeNano(true, true);
         var hadFocus = panel && panel.contains(document.activeElement);
         drawer.classList.remove('translate-x-0');
         drawer.classList.add('translate-x-full');
@@ -327,262 +760,1657 @@ const fsSeed = {
       }
     }
 
+    function showNanoStatus(msg, sticky) {
+      if (!nanoStatus) return;
+      if (nanoStatusTimer) {
+        clearTimeout(nanoStatusTimer);
+        nanoStatusTimer = null;
+      }
+      nanoStatus.textContent = msg || '';
+      if (msg && !sticky) {
+        nanoStatusTimer = setTimeout(function () {
+          nanoStatus.textContent = '';
+          nanoStatusTimer = null;
+        }, 2800);
+      }
+    }
+
+    function openNanoSearch() {
+      if (!nanoSearchForm || !nanoSearchInput) return;
+      nanoSearchOpen = true;
+      nanoSearchForm.classList.remove('hidden');
+      nanoSearchForm.classList.add('flex');
+      nanoSearchInput.value = nanoLastQuery;
+      setTimeout(function () {
+        nanoSearchInput.focus();
+        nanoSearchInput.select();
+      }, 0);
+    }
+
+    function closeNanoSearch(skipFocus) {
+      if (!nanoSearchForm) return;
+      nanoSearchOpen = false;
+      nanoSearchForm.classList.remove('flex');
+      nanoSearchForm.classList.add('hidden');
+      if (!skipFocus && nanoBuffer && nanoOpen) nanoBuffer.focus();
+    }
+
+    function showNanoCursorPos() {
+      if (!nanoBuffer) return;
+      var val = nanoBuffer.value || '';
+      var pos = nanoBuffer.selectionStart || 0;
+      var lines = val.split('\n');
+      var before = val.slice(0, pos).split('\n');
+      var lineNum = before.length;
+      var colNum = before[before.length - 1].length + 1;
+      var curLineLen = (lines[lineNum - 1] || '').length + 1;
+      var pct = val.length ? Math.round((pos / val.length) * 100) : 100;
+      showNanoStatus('[ line ' + lineNum + '/' + lines.length + ' (' + pct + '%), col ' + colNum + '/' + curLineLen + ' ]');
+    }
+
+    function pageNano(dir) {
+      if (!nanoBuffer) return;
+      var step = Math.max(120, nanoBuffer.clientHeight - 40);
+      nanoBuffer.scrollTop += dir * step;
+    }
+
+    function runNanoSearch(query) {
+      if (!nanoBuffer) return;
+      var q = String(query || '');
+      if (!q) {
+        closeNanoSearch();
+        showNanoStatus('[ Cancelled ]');
+        return;
+      }
+      nanoLastQuery = q;
+      var hay = (nanoBuffer.value || '').toLowerCase();
+      var needle = q.toLowerCase();
+      var startAt = nanoBuffer.selectionEnd || 0;
+      var idx = hay.indexOf(needle, startAt);
+      var wrapped = false;
+      if (idx === -1 && startAt > 0) {
+        idx = hay.indexOf(needle, 0);
+        wrapped = idx !== -1;
+      }
+      closeNanoSearch();
+      if (idx === -1) {
+        showNanoStatus('[ "' + q + '" not found ]');
+        return;
+      }
+      nanoBuffer.focus();
+      nanoBuffer.setSelectionRange(idx, idx + q.length);
+      var lineIdx = hay.slice(0, idx).split('\n').length - 1;
+      nanoBuffer.scrollTop = Math.max(0, lineIdx * 20 - Math.floor(nanoBuffer.clientHeight / 3));
+      showNanoStatus(wrapped ? '[ Search Wrapped — line ' + (lineIdx + 1) + ' ]' : '[ Found at line ' + (lineIdx + 1) + ' ]');
+    }
+
+    function syncNanoBtnState(btn, enabled) {
+      if (!btn) return;
+      var badge = btn.querySelector('[data-nano-key]');
+      if (enabled) {
+        btn.classList.remove('text-[var(--tty-dim)]');
+        btn.classList.add('text-[var(--tty-muted)]');
+        if (badge) {
+          badge.classList.remove('bg-[var(--tty-inv-dim-bg)]', 'text-[var(--tty-inv-dim-fg)]');
+          badge.classList.add('bg-[var(--tty-inv-bg)]', 'text-[var(--tty-inv-fg)]');
+        }
+      } else {
+        btn.classList.remove('text-[var(--tty-muted)]');
+        btn.classList.add('text-[var(--tty-dim)]');
+        if (badge) {
+          badge.classList.remove('bg-[var(--tty-inv-bg)]', 'text-[var(--tty-inv-fg)]');
+          badge.classList.add('bg-[var(--tty-inv-dim-bg)]', 'text-[var(--tty-inv-dim-fg)]');
+        }
+      }
+    }
+
+    function updateNanoModeUi() {
+      if (nanoModeEl) {
+        nanoModeEl.textContent = nanoWritable ? (nanoDirty ? 'Modified' : 'Writable') : 'Read-only';
+      }
+      if (nanoBuffer) {
+        nanoBuffer.readOnly = !nanoWritable;
+        nanoBuffer.setAttribute('aria-label', nanoWritable ? 'Writable message editor' : 'Read-only file viewer');
+      }
+      syncNanoBtnState(nanoWriteBtn, nanoWritable);
+      syncNanoBtnState(nanoCutBtn, nanoWritable);
+    }
+
+    function markNanoDirty() {
+      if (!nanoWritable) return;
+      nanoDirty = true;
+      updateNanoModeUi();
+    }
+
+    function saveNanoBuffer() {
+      if (!nanoWritable || !nanoBuffer || !nanoTargetParts) {
+        showNanoStatus('[ File is read-only — editing disabled ]');
+        return false;
+      }
+      var targetNode = getNodeAt(nanoTargetParts);
+      if (targetNode && targetNode.type === 'file') {
+        targetNode.content = nanoBuffer.value;
+      }
+      saveMessageText(nanoBuffer.value);
+      nanoDirty = false;
+      nanoSavedInSession = true;
+      updateNanoModeUi();
+      var lineCount = nanoBuffer.value === '' ? 0 : nanoBuffer.value.split('\n').length;
+      showNanoStatus('[ Wrote ' + lineCount + ' line' + (lineCount === 1 ? '' : 's') + ' to ~/message.txt ]');
+      return true;
+    }
+
+    function openNanoSavePrompt() {
+      if (!nanoSavePrompt) return;
+      closeNanoSearch(true);
+      nanoSavePromptOpen = true;
+      nanoSavePrompt.classList.remove('hidden');
+      nanoSavePrompt.classList.add('flex');
+      var yesBtn = nanoSavePrompt.querySelector('[data-nano-save="yes"]');
+      if (yesBtn) yesBtn.focus();
+    }
+
+    function closeNanoSavePrompt(skipFocus) {
+      if (!nanoSavePrompt) return;
+      nanoSavePromptOpen = false;
+      nanoSavePrompt.classList.remove('flex');
+      nanoSavePrompt.classList.add('hidden');
+      if (!skipFocus && nanoBuffer && nanoOpen) nanoBuffer.focus();
+    }
+
+    function requestCloseNano() {
+      if (nanoWritable && nanoDirty) {
+        openNanoSavePrompt();
+        return;
+      }
+      closeNano();
+    }
+
+    function openNano(filename, content, parts) {
+      if (!nanoEl || !nanoFileEl || !nanoBuffer) return;
+      nanoOpen = true;
+      nanoWritable = isMessagePath(parts);
+      nanoTargetParts = parts ? parts.slice() : null;
+      nanoDirty = false;
+      nanoSavedInSession = false;
+      nanoSavePromptOpen = false;
+      closeNanoSavePrompt(true);
+      nanoFileEl.textContent = filename;
+      nanoBuffer.value = content;
+      updateNanoModeUi();
+      nanoEl.classList.remove('hidden');
+      nanoEl.classList.add('flex');
+      var lineCount = content === '' ? 0 : content.split('\n').length;
+      showNanoStatus(
+        nanoWritable
+          ? '[ ~/message.txt — Type your message · Save & exit (^X -> Y) opens mail ]'
+          : '[ Read ' + lineCount + ' line' + (lineCount === 1 ? '' : 's') + ' (Read-only) ]'
+      );
+      setTimeout(function () {
+        nanoBuffer.focus();
+        if (nanoWritable) {
+          var end = content.length;
+          nanoBuffer.setSelectionRange(end, end);
+          nanoBuffer.scrollTop = nanoBuffer.scrollHeight;
+        } else {
+          nanoBuffer.setSelectionRange(0, 0);
+          nanoBuffer.scrollTop = 0;
+        }
+      }, 0);
+    }
+
+    function closeNano(skipFocus, skipMail) {
+      if (!nanoOpen || !nanoEl) return;
+      var shouldMail = !skipMail && nanoWritable && nanoSavedInSession;
+      var savedVal = nanoBuffer ? nanoBuffer.value : '';
+      nanoOpen = false;
+      nanoWritable = false;
+      nanoDirty = false;
+      nanoSavedInSession = false;
+      nanoTargetParts = null;
+      closeNanoSearch(true);
+      closeNanoSavePrompt(true);
+      nanoEl.classList.remove('flex');
+      nanoEl.classList.add('hidden');
+      showNanoStatus('', true);
+      if (shouldMail) dispatchMessageMail(savedVal);
+      if (!skipFocus && isOpen) input.focus();
+    }
+
+    function readTextInputs(fileArgs, stdin, cmdName, callback) {
+      if (fileArgs.length) {
+        var chunks = [];
+        for (var i = 0; i < fileArgs.length; i++) {
+          var res = resolvePath(fileArgs[i]);
+          if (!res) {
+            outErr(cmdName + ': ' + fileArgs[i] + ': No such file or directory');
+            return false;
+          }
+          if (res.node.type === 'dir') {
+            outErr(cmdName + ': ' + fileArgs[i] + ': Is a directory');
+            return false;
+          }
+          chunks.push({ name: fileArgs[i], content: res.node.content || '' });
+        }
+        callback(chunks);
+        return true;
+      }
+      if (stdin !== null && stdin !== undefined) {
+        callback([{ name: '(stdin)', content: stdin }]);
+        return true;
+      }
+      outErr(cmdName + ': missing file operand (or pipe stdin)');
+      return false;
+    }
+
+    function getThemeMode() {
+      return document.documentElement.classList.contains('light') ? 'light' : 'dark';
+    }
+
+    function getEnvValue(name) {
+      if (name === '?') return String(lastExit);
+      if (name === 'THEME') return getThemeMode();
+      return Object.prototype.hasOwnProperty.call(envVars, name) ? envVars[name] : '';
+    }
+
+    function expandVars(str) {
+      return String(str).replace(/\$\{?([A-Za-z_][A-Za-z0-9_]*|\?)\}?/g, function (_, k) {
+        return getEnvValue(k);
+      });
+    }
+
+    function formatUptime() {
+      var secs = Math.floor((Date.now() - sessionStart) / 1000);
+      var mins = Math.floor(secs / 60);
+      var remSecs = secs % 60;
+      var hhmm = new Date().toTimeString().slice(0, 8);
+      return ' ' + hhmm + ' up ' + mins + 'm ' + remSecs + 's (session),  1 user,  load average: 0.14, 0.19, 0.12';
+    }
+
+    // Single source of truth for help, man, and autocompletion
+    var COMMAND_DOCS = [
+      {
+        group: 'Portfolio & Shortcuts',
+        name: 'about',
+        syntax: 'about',
+        desc: 'Display profile summary, languages, interests, and early hardware work.',
+        examples: ['about'],
+      },
+      {
+        group: 'Portfolio & Shortcuts',
+        name: 'skills',
+        syntax: 'skills [group]',
+        desc: 'Display categorized technical skills matrix (optionally filtered by group keyword).',
+        examples: ['skills', 'skills ai', 'skills backend'],
+      },
+      {
+        group: 'Portfolio & Shortcuts',
+        name: 'projects',
+        syntax: 'projects [filter]',
+        desc: 'List featured projects & GitHub repositories with live links.',
+        examples: ['projects', 'projects public', 'projects private', 'projects ai', 'projects iot'],
+      },
+      {
+        group: 'Portfolio & Shortcuts',
+        name: 'experience',
+        syntax: 'experience',
+        desc: 'Display work & leadership timeline (alias: exp).',
+        examples: ['experience', 'exp'],
+      },
+      {
+        group: 'Portfolio & Shortcuts',
+        name: 'education',
+        syntax: 'education',
+        desc: 'Display academic history & coursework (alias: edu).',
+        examples: ['education', 'edu'],
+      },
+      {
+        group: 'Portfolio & Shortcuts',
+        name: 'certs',
+        syntax: 'certs',
+        desc: 'List verified certificates & resume with `open` target keys.',
+        examples: ['certs', 'open ethical-hacking'],
+      },
+      {
+        group: 'Portfolio & Shortcuts',
+        name: 'case-study',
+        syntax: 'case-study',
+        desc: 'Show Syncify Campus ERP architecture, benchmarks & decisions.',
+        examples: ['case-study'],
+      },
+      {
+        group: 'Portfolio & Shortcuts',
+        name: 'notes',
+        syntax: 'notes [index|slug]',
+        desc: 'List all technical field notes or read a note by number/slug.',
+        examples: ['notes', 'notes 1', 'notes multi-tenant'],
+      },
+      {
+        group: 'Portfolio & Shortcuts',
+        name: 'contact',
+        syntax: 'contact',
+        desc: 'Display email, phone, location, and clickable social links.',
+        examples: ['contact'],
+      },
+      {
+        group: 'Portfolio & Shortcuts',
+        name: 'copy',
+        syntax: 'copy <target>',
+        desc: 'Copy contact detail, URL, or current path to clipboard.',
+        examples: ['copy email', 'copy phone', 'copy github', 'copy pwd'],
+      },
+      {
+        group: 'Portfolio & Shortcuts',
+        name: 'open',
+        syntax: 'open <target>',
+        desc: 'Open a portfolio route, section, certificate, social profile, or public repo.',
+        examples: ['open github', 'open resume', 'open profile', 'open rag-gateway', 'open iedc'],
+      },
+      {
+        group: 'Portfolio & Shortcuts',
+        name: 'kiducode',
+        syntax: 'kiducode',
+        desc: 'Navigate to KiduCode AI Agent (kiducode.com).',
+        examples: ['kiducode'],
+      },
+      {
+        group: 'Portfolio & Shortcuts',
+        name: 'syncify',
+        syntax: 'syncify',
+        desc: 'Navigate to Syncify Edutech (syncify.in).',
+        examples: ['syncify'],
+      },
+      {
+        group: 'Navigation & Filesystem',
+        name: 'ls',
+        syntax: 'ls [-l] [-a] [path]',
+        desc: 'List directory contents or file metadata (alias: ll = ls -la).',
+        examples: ['ls', 'ls -la projects', 'll notes', 'ls projects/*.repo'],
+      },
+      {
+        group: 'Navigation & Filesystem',
+        name: 'cd',
+        syntax: 'cd [dir|-]',
+        desc: 'Change current directory (~, .., -, /, or subdirectory).',
+        examples: ['cd projects', 'cd ..', 'cd -', 'cd ~/notes'],
+      },
+      {
+        group: 'Navigation & Filesystem',
+        name: 'pwd',
+        syntax: 'pwd',
+        desc: 'Print current working directory path.',
+        examples: ['pwd'],
+      },
+      {
+        group: 'Navigation & Filesystem',
+        name: 'tree',
+        syntax: 'tree [dir] [-L depth]',
+        desc: 'Render recursive ASCII directory tree.',
+        examples: ['tree', 'tree -L 1', 'tree ~/education'],
+      },
+      {
+        group: 'Navigation & Filesystem',
+        name: 'find',
+        syntax: 'find [dir] [-name pattern]',
+        desc: 'Search virtual filesystem hierarchy by glob pattern.',
+        examples: ['find ~ -name "*.repo"', 'find notes -name "*ai*"'],
+      },
+      {
+        group: 'Navigation & Filesystem',
+        name: 'touch',
+        syntax: 'touch <file...>',
+        desc: 'Create an empty in-session file (ephemeral VFS).',
+        examples: ['touch /tmp/todo.txt'],
+      },
+      {
+        group: 'Navigation & Filesystem',
+        name: 'mkdir',
+        syntax: 'mkdir <dir...>',
+        desc: 'Create a directory in the session filesystem.',
+        examples: ['mkdir /tmp/scratch'],
+      },
+      {
+        group: 'Navigation & Filesystem',
+        name: 'cp',
+        syntax: 'cp <src> <dst>',
+        desc: 'Copy a file within the virtual filesystem.',
+        examples: ['cp about.txt /tmp/about.bak'],
+      },
+      {
+        group: 'Navigation & Filesystem',
+        name: 'mv',
+        syntax: 'mv <src> <dst>',
+        desc: 'Move or rename a file or directory.',
+        examples: ['mv /tmp/about.bak /tmp/bio.txt'],
+      },
+      {
+        group: 'Navigation & Filesystem',
+        name: 'rm',
+        syntax: 'rm [-r] <path...>',
+        desc: 'Remove files or directories (-r for directories).',
+        examples: ['rm /tmp/bio.txt', 'rm -r /tmp/scratch'],
+      },
+      {
+        group: 'Navigation & Filesystem',
+        name: 'resetfs',
+        syntax: 'resetfs',
+        desc: 'Restore virtual filesystem to initial seeded state.',
+        examples: ['resetfs'],
+      },
+      {
+        group: 'Reading & Text Processing',
+        name: 'cat',
+        syntax: 'cat <file...>',
+        desc: 'Print file contents or pass through stdin.',
+        examples: ['cat about.txt', 'cat education/*.txt'],
+      },
+      {
+        group: 'Reading & Text Processing',
+        name: 'nano',
+        syntax: 'nano <file>',
+        desc: 'Open file in GNU nano (read-only for portfolio files; saving & exiting ~/message.txt opens mail).',
+        examples: ['nano message.txt', 'nano about.txt', 'nano case-study.txt'],
+      },
+      {
+        group: 'Reading & Text Processing',
+        name: 'head',
+        syntax: 'head [-n N] [file]',
+        desc: 'Show first N lines (default 10) of a file or stdin.',
+        examples: ['head -n 8 skills.json', 'projects | head -n 6'],
+      },
+      {
+        group: 'Reading & Text Processing',
+        name: 'tail',
+        syntax: 'tail [-n N] [file]',
+        desc: 'Show last N lines (default 10) of a file or stdin.',
+        examples: ['tail -n 6 case-study.txt', 'history | tail -n 5'],
+      },
+      {
+        group: 'Reading & Text Processing',
+        name: 'grep',
+        syntax: 'grep [-i] [-n] [-c] <pattern> [path]',
+        desc: 'Search lines matching pattern in files, dirs, or piped stdin.',
+        examples: ['grep -ni "redis" ~/notes', 'cat skills.json | grep -i docker', 'grep -c "Python" projects'],
+      },
+      {
+        group: 'Reading & Text Processing',
+        name: 'wc',
+        syntax: 'wc [-l|-w|-c] [file...]',
+        desc: 'Count lines, words, and bytes across files or piped stdin.',
+        examples: ['wc -l notes/*.md', 'ls projects | wc -l'],
+      },
+      {
+        group: 'Reading & Text Processing',
+        name: 'sort',
+        syntax: 'sort [-r] [file]',
+        desc: 'Sort input lines alphabetically (-r for reverse).',
+        examples: ['ls projects | sort -r', 'cat about.txt | sort'],
+      },
+      {
+        group: 'Reading & Text Processing',
+        name: 'search',
+        syntax: 'search <query>',
+        desc: 'Full-text portfolio search across projects, skills, certs, and notes.',
+        examples: ['search esp32', 'search syncify'],
+      },
+      {
+        group: 'System & Customization',
+        name: 'help',
+        syntax: 'help [command]',
+        desc: 'List all commands with examples, or inspect a specific command.',
+        examples: ['help', 'help grep', 'help open'],
+      },
+      {
+        group: 'System & Customization',
+        name: 'man',
+        syntax: 'man <command>',
+        desc: 'Show manual page with synopsis, flags, and examples.',
+        examples: ['man find', 'man projects'],
+      },
+      {
+        group: 'System & Customization',
+        name: 'neofetch',
+        syntax: 'neofetch',
+        desc: 'Render system, stack, theme, and portfolio summary.',
+        examples: ['neofetch'],
+      },
+      {
+        group: 'System & Customization',
+        name: 'theme',
+        syntax: 'theme [dark|light|toggle]',
+        desc: 'Switch or toggle the portfolio site theme.',
+        examples: ['theme light', 'theme dark', 'theme'],
+      },
+      {
+        group: 'System & Customization',
+        name: 'env',
+        syntax: 'env',
+        desc: 'Print current shell environment variables.',
+        examples: ['env'],
+      },
+      {
+        group: 'System & Customization',
+        name: 'export',
+        syntax: 'export KEY=VALUE',
+        desc: 'Set an environment variable for the current shell session.',
+        examples: ['export ROLE="Systems Architect"', 'echo $ROLE'],
+      },
+      {
+        group: 'System & Customization',
+        name: 'echo',
+        syntax: 'echo [-n] [text...]',
+        desc: 'Print arguments with variable expansion (supports > and >>).',
+        examples: ['echo "Hello $USER"', 'echo "note" > /tmp/note.txt'],
+      },
+      {
+        group: 'System & Customization',
+        name: 'which',
+        syntax: 'which <cmd>',
+        desc: 'Inspect whether a command is a builtin or alias.',
+        examples: ['which grep', 'which ll'],
+      },
+      {
+        group: 'System & Customization',
+        name: 'alias',
+        syntax: 'alias',
+        desc: 'List configured shell command aliases.',
+        examples: ['alias'],
+      },
+      {
+        group: 'System & Customization',
+        name: 'history',
+        syntax: 'history [-c]',
+        desc: 'Show or clear session command history (use !! or !n to re-run).',
+        examples: ['history', 'history | tail -n 5', 'history -c'],
+      },
+      {
+        group: 'System & Customization',
+        name: 'whoami',
+        syntax: 'whoami',
+        desc: 'Print active user name.',
+        examples: ['whoami'],
+      },
+      {
+        group: 'System & Customization',
+        name: 'id',
+        syntax: 'id',
+        desc: 'Print UID, GID, and group memberships.',
+        examples: ['id'],
+      },
+      {
+        group: 'System & Customization',
+        name: 'hostname',
+        syntax: 'hostname',
+        desc: 'Print system hostname.',
+        examples: ['hostname'],
+      },
+      {
+        group: 'System & Customization',
+        name: 'uname',
+        syntax: 'uname [-a]',
+        desc: 'Print OS/kernel information (-a for full string).',
+        examples: ['uname', 'uname -a'],
+      },
+      {
+        group: 'System & Customization',
+        name: 'date',
+        syntax: 'date',
+        desc: 'Print current system date and time.',
+        examples: ['date'],
+      },
+      {
+        group: 'System & Customization',
+        name: 'uptime',
+        syntax: 'uptime',
+        desc: 'Print current time and interactive terminal session uptime.',
+        examples: ['uptime'],
+      },
+      {
+        group: 'System & Customization',
+        name: 'clear',
+        syntax: 'clear',
+        desc: 'Clear terminal output screen (alias: cls, shortcut: Ctrl+L).',
+        examples: ['clear', 'cls'],
+      },
+      {
+        group: 'System & Customization',
+        name: 'exit',
+        syntax: 'exit',
+        desc: 'Close terminal drawer (aliases: quit, logout; shortcut: Esc / Ctrl+D).',
+        examples: ['exit'],
+      },
+    ];
+
+    var docsMap = {};
+    COMMAND_DOCS.forEach(function (d) { docsMap[d.name] = d; });
+
+    function printCommandManual(name) {
+      var target = aliases[name] ? aliases[name].split(/\s+/)[0] : name;
+      var doc = docsMap[target];
+      if (!doc) {
+        outErr('No manual entry for ' + name);
+        return 1;
+      }
+      var lines = [
+        '<span class="text-[var(--tty-green)] font-semibold">NAME</span>',
+        '  ' + escapeHtml(doc.name) + ' — ' + escapeHtml(doc.desc),
+        '',
+        '<span class="text-[var(--tty-green)] font-semibold">SYNOPSIS</span>',
+        '  <span class="text-[var(--tty-ink)]">' + escapeHtml(doc.syntax) + '</span>',
+        '',
+        '<span class="text-[var(--tty-green)] font-semibold">EXAMPLES</span>',
+      ];
+      doc.examples.forEach(function (ex) {
+        lines.push('  <span class="text-[var(--tty-blue)]">$</span> <span class="text-[var(--tty-ink)]">' + escapeHtml(ex) + '</span>');
+      });
+      outHtml(lines.join('\n'));
+      return 0;
+    }
+
     var builtins = {
-      help: function () {
-        printText([
-          'GNU bash, version 5.2.21(1)-release (x86_64-pc-linux-gnu)',
-          '',
-          'Filesystem:',
-          '  ls [dir] [-la]   List directory contents (ll alias)',
-          '  cd <dir>         Change directory (~, .., projects, experience, education, notes)',
-          '  pwd              Print working directory',
-          '  cat <file>       Display file contents',
-          '  head <file>      Show first 10 lines of a file',
-          '  grep <term>      Search across all files in ~',
-          '  tree             Display directory tree',
-          '',
-          'System & Portfolio:',
-          '  neofetch         System & stack summary',
-          '  whoami | id      Current user identity',
-          '  uname [-a]       Kernel & platform info',
-          '  open <target>    Open github, linkedin, instagram, syncify, kiducode, resume, profile, blog',
-          '  kiducode         Go to kiducode.com',
-          '  syncify          Go to syncify.in',
-          '  theme [dark|light] Switch site theme',
-          '  history          Command history',
-          '  clear (Ctrl+L)   Clear terminal screen',
-          '  exit (Esc)       Close terminal and return to page',
-        ].join('\n'), 'text-[#D4D4D8]');
+      help: function (args) {
+        if (args[0]) return printCommandManual(args[0].toLowerCase());
+        var groups = [];
+        var byGroup = {};
+        COMMAND_DOCS.forEach(function (d) {
+          if (!byGroup[d.group]) {
+            byGroup[d.group] = [];
+            groups.push(d.group);
+          }
+          byGroup[d.group].push(d);
+        });
+
+        var html = [
+          '<span class="text-[var(--tty-green)] font-semibold">GNU bash, version 5.2.21(1)-release — Commands &amp; Examples</span>',
+          '<span class="text-[var(--tty-dim)]">Run `man &lt;cmd&gt;` or `help &lt;cmd&gt;` for detailed usage.</span>',
+        ];
+
+        groups.forEach(function (grp) {
+          html.push('');
+          html.push('<span class="text-[var(--tty-amber)] font-semibold">[ ' + escapeHtml(grp.toUpperCase()) + ' ]</span>');
+          byGroup[grp].forEach(function (d) {
+            var syn = d.syntax.padEnd(31, ' ');
+            var exStr = d.examples.join('  ·  ');
+            html.push(
+              '  <span class="text-[var(--tty-ink)] font-semibold">' + escapeHtml(syn) + '</span> ' +
+              '<span class="text-[var(--tty-muted)]">' + escapeHtml(d.desc) + '</span>'
+            );
+            html.push(
+              '    <span class="text-[var(--tty-dim)]">ex:</span> <span class="text-[var(--tty-blue)]">' + escapeHtml(exStr) + '</span>'
+            );
+          });
+        });
+
+        html.push('');
+        html.push('<span class="text-[var(--tty-amber)] font-semibold">[ SHELL PIPES, REDIRECTS, GLOBBING &amp; SHORTCUTS ]</span>');
+        html.push('  <span class="text-[var(--tty-ink)] font-semibold">Pipes (|)                      </span> <span class="text-[var(--tty-blue)]">cat skills.json | grep -i docker  ·  projects | grep -i ai | wc -l</span>');
+        html.push('  <span class="text-[var(--tty-ink)] font-semibold">Chaining (;, &amp;&amp;, ||)           </span> <span class="text-[var(--tty-blue)]">cd projects &amp;&amp; ls -la  ·  cat nope.txt || echo "fallback"  ·  pwd; date</span>');
+        html.push('  <span class="text-[var(--tty-ink)] font-semibold">Redirection (&gt;, &gt;&gt;)            </span> <span class="text-[var(--tty-blue)]">projects public &gt; /tmp/repos.txt  ·  echo "extra" &gt;&gt; /tmp/repos.txt</span>');
+        html.push('  <span class="text-[var(--tty-ink)] font-semibold">Globs &amp; Env ($VAR)             </span> <span class="text-[var(--tty-blue)]">wc -l notes/*.md  ·  cat education/*.txt  ·  echo "Hi $USER ($THEME)"</span>');
+        html.push('  <span class="text-[var(--tty-ink)] font-semibold">History Replay                 </span> <span class="text-[var(--tty-blue)]">!! (last cmd)  ·  !3 (run history #3)  ·  ↑ / ↓ arrows</span>');
+        html.push('  <span class="text-[var(--tty-ink)] font-semibold">Keyboard Shortcuts             </span> <span class="text-[var(--tty-muted)]">Tab autocomplete · Ctrl+L clear · Ctrl+C cancel · Ctrl+U clear line · Ctrl+A/E start/end · Ctrl+` toggle · Esc exit</span>');
+
+        outHtml(html.join('\n'));
+        return 0;
       },
+
+      man: function (args) {
+        if (!args[0]) {
+          outErr('What manual page do you want?\nFor example, try `man grep` or `help`.');
+          return 1;
+        }
+        return printCommandManual(args[0].toLowerCase());
+      },
+
       pwd: function () {
-        printText('/' + cwdParts.join('/'));
+        outText('/' + cwdParts.join('/'));
+        return 0;
       },
+
       whoami: function () {
-        printText('aromal');
+        outText('aromal');
+        return 0;
       },
+
       id: function () {
-        printText('uid=1000(aromal) gid=1000(aromal) groups=1000(aromal),27(sudo),999(docker)');
+        outText('uid=1000(aromal) gid=1000(aromal) groups=1000(aromal),27(sudo),999(docker)');
+        return 0;
       },
+
       hostname: function () {
-        printText('syncify-node');
+        outText('syncify-node');
+        return 0;
       },
+
       uname: function (args) {
         if (args.indexOf('-a') !== -1) {
-          printText('Linux syncify-node 6.8.0-45-generic #45-Ubuntu SMP PREEMPT_DYNAMIC x86_64 GNU/Linux');
+          outText('Linux syncify-node 6.8.0-45-generic #45-Ubuntu SMP PREEMPT_DYNAMIC x86_64 GNU/Linux');
         } else {
-          printText('Linux');
+          outText('Linux');
         }
+        return 0;
       },
+
       date: function () {
-        printText(new Date().toString());
+        outText(new Date().toString());
+        return 0;
       },
+
       uptime: function () {
-        printText(' 23:08:00 up 42 days, 11:34,  1 user,  load average: 0.14, 0.19, 0.12');
+        outText(formatUptime());
+        return 0;
       },
+
+      env: function () {
+        var keys = Object.keys(envVars).sort();
+        var lines = keys.map(function (k) { return k + '=' + envVars[k]; });
+        lines.push('THEME=' + getThemeMode());
+        outText(lines.join('\n'));
+        return 0;
+      },
+
+      export: function (args) {
+        if (!args.length) return builtins.env([]);
+        var code = 0;
+        args.forEach(function (a) {
+          var eq = a.indexOf('=');
+          if (eq <= 0) {
+            outErr('export: expected KEY=VALUE, got `' + a + '`');
+            code = 1;
+            return;
+          }
+          var k = a.slice(0, eq).trim();
+          var v = a.slice(eq + 1);
+          if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(k)) {
+            outErr('export: invalid identifier `' + k + '`');
+            code = 1;
+            return;
+          }
+          envVars[k] = v;
+        });
+        return code;
+      },
+
       echo: function (args) {
-        printText(args.join(' '));
+        var noNewline = args[0] === '-n';
+        var items = noNewline ? args.slice(1) : args;
+        outText(items.join(' '));
+        return 0;
       },
-      history: function () {
-        if (!cmdHistory.length) return;
-        printText(cmdHistory.map(function (c, i) { return '  ' + String(i + 1).padStart(3, ' ') + '  ' + c; }).join('\n'));
+
+      which: function (args) {
+        if (!args[0]) {
+          outErr('which: missing command argument');
+          return 1;
+        }
+        var code = 0;
+        args.forEach(function (cmd) {
+          var c = cmd.toLowerCase();
+          if (aliases[c]) {
+            outText(c + ': aliased to ' + aliases[c]);
+          } else if (builtins[c]) {
+            outText(c + ': shell built-in command');
+          } else {
+            outErr(c + ' not found');
+            code = 1;
+          }
+        });
+        return code;
       },
+
+      alias: function () {
+        var lines = Object.keys(aliases).sort().map(function (k) {
+          return 'alias ' + k + "='" + aliases[k] + "'";
+        });
+        outText(lines.join('\n'));
+        return 0;
+      },
+
+      history: function (args) {
+        if (args[0] === '-c') {
+          cmdHistory = [];
+          histIdx = -1;
+          saveHistory();
+          outText('history cleared', 'text-[var(--tty-dim)]');
+          return 0;
+        }
+        if (!cmdHistory.length) return 0;
+        outText(cmdHistory.map(function (c, i) {
+          return '  ' + String(i + 1).padStart(3, ' ') + '  ' + c;
+        }).join('\n'));
+        return 0;
+      },
+
       ls: function (args) {
         var longMode = false;
         var showHidden = false;
-        var target = '';
+        var targets = [];
         args.forEach(function (a) {
           if (a.charAt(0) === '-') {
             if (a.indexOf('l') !== -1) longMode = true;
             if (a.indexOf('a') !== -1) showHidden = true;
-          } else if (!target) {
-            target = a;
+          } else {
+            targets.push(a);
           }
         });
-        var res = resolvePath(target || '.');
-        if (!res) {
-          printText('ls: cannot access \'' + target + '\': No such file or directory', 'text-[#F87171]');
-          return;
-        }
-        if (res.node.type === 'file') {
-          printText(target || res.parts[res.parts.length - 1]);
-          return;
-        }
-        var names = Object.keys(res.node.entries).sort();
-        if (longMode) {
-          var lines = [];
-          if (showHidden) {
-            lines.push('<span class="text-[#71717A]">drwxr-xr-x  aromal aromal  4096</span> <span class="text-[#60A5FA] font-semibold">.</span>');
-            lines.push('<span class="text-[#71717A]">drwxr-xr-x  aromal aromal  4096</span> <span class="text-[#60A5FA] font-semibold">..</span>');
+        if (!targets.length) targets.push('.');
+
+        var code = 0;
+        targets.forEach(function (target, tidx) {
+          var res = resolvePath(target);
+          if (!res) {
+            outErr("ls: cannot access '" + target + "': No such file or directory");
+            code = 1;
+            return;
           }
-          names.forEach(function (n) {
-            var entry = res.node.entries[n];
-            if (entry.type === 'dir') {
-              lines.push('<span class="text-[#71717A]">drwxr-xr-x  aromal aromal  4096</span> <span class="text-[#60A5FA] font-semibold">' + escapeHtml(n) + '/</span>');
+          if (res.node.type === 'file') {
+            if (longMode) {
+              var sz = String((res.node.content || '').length).padStart(5, ' ');
+              outHtml('<span class="text-[var(--tty-dim)]">-rw-r--r--  aromal aromal ' + sz + '</span> <span class="text-[var(--tty-ink)]">' + escapeHtml(target) + '</span>');
             } else {
-              var sz = String((entry.content || '').length).padStart(5, ' ');
-              lines.push('<span class="text-[#71717A]">-rw-r--r--  aromal aromal ' + sz + '</span> <span class="text-[#E4E4E7]">' + escapeHtml(n) + '</span>');
+              outText(target);
             }
-          });
-          printHtml(lines.join('\n'));
-        } else {
-          var spans = names.map(function (n) {
-            var entry = res.node.entries[n];
-            return entry.type === 'dir'
-              ? '<span class="text-[#60A5FA] font-semibold">' + escapeHtml(n) + '/</span>'
-              : '<span class="text-[#E4E4E7]">' + escapeHtml(n) + '</span>';
-          });
-          printHtml(spans.join('   '));
-        }
+            return;
+          }
+          if (targets.length > 1) {
+            outText((tidx > 0 ? '\n' : '') + target + ':', 'text-[var(--tty-muted)]');
+          }
+          var names = Object.keys(res.node.entries).sort();
+          if (longMode) {
+            var lines = [];
+            if (showHidden) {
+              lines.push('<span class="text-[var(--tty-dim)]">drwxr-xr-x  aromal aromal  4096</span> <span class="text-[var(--tty-blue)] font-semibold">.</span>');
+              lines.push('<span class="text-[var(--tty-dim)]">drwxr-xr-x  aromal aromal  4096</span> <span class="text-[var(--tty-blue)] font-semibold">..</span>');
+            }
+            names.forEach(function (n) {
+              var entry = res.node.entries[n];
+              if (entry.type === 'dir') {
+                lines.push('<span class="text-[var(--tty-dim)]">drwxr-xr-x  aromal aromal  4096</span> <span class="text-[var(--tty-blue)] font-semibold">' + escapeHtml(n) + '/</span>');
+              } else {
+                var sz = String((entry.content || '').length).padStart(5, ' ');
+                lines.push('<span class="text-[var(--tty-dim)]">-rw-r--r--  aromal aromal ' + sz + '</span> <span class="text-[var(--tty-ink)]">' + escapeHtml(n) + '</span>');
+              }
+            });
+            outHtml(lines.join('\n'));
+          } else {
+            if (activeSink) {
+              outText(names.join('\n'));
+            } else {
+              var spans = names.map(function (n) {
+                var entry = res.node.entries[n];
+                return entry.type === 'dir'
+                  ? '<span class="text-[var(--tty-blue)] font-semibold">' + escapeHtml(n) + '/</span>'
+                  : '<span class="text-[var(--tty-ink)]">' + escapeHtml(n) + '</span>';
+              });
+              outHtml(spans.join('   '), names.join('\n'));
+            }
+          }
+        });
+        return code;
       },
-      ll: function (args) {
-        builtins.ls(['-la'].concat(args));
-      },
+
       cd: function (args) {
         var target = args[0] || '~';
+        if (target === '-') {
+          var prev = oldCwdParts.slice();
+          oldCwdParts = cwdParts.slice();
+          cwdParts = prev;
+          updatePromptUi();
+          outText('/' + cwdParts.join('/'));
+          return 0;
+        }
         var res = resolvePath(target);
         if (!res) {
-          printText('bash: cd: ' + target + ': No such file or directory', 'text-[#F87171]');
-          return;
+          outErr('bash: cd: ' + target + ': No such file or directory');
+          return 1;
         }
         if (res.node.type !== 'dir') {
-          printText('bash: cd: ' + target + ': Not a directory', 'text-[#F87171]');
-          return;
+          outErr('bash: cd: ' + target + ': Not a directory');
+          return 1;
         }
+        oldCwdParts = cwdParts.slice();
         cwdParts = res.parts;
         updatePromptUi();
+        return 0;
       },
-      cat: function (args) {
-        if (!args[0]) {
-          printText('cat: missing file operand', 'text-[#F87171]');
-          return;
+
+      touch: function (args) {
+        if (!args.length) {
+          outErr('touch: missing file operand');
+          return 1;
         }
-        var res = resolvePath(args[0]);
+        var code = 0;
+        args.forEach(function (a) {
+          var p = resolveParent(a);
+          if (!p) {
+            outErr("touch: cannot touch '" + a + "': No such file or directory");
+            code = 1;
+            return;
+          }
+          if (!p.parent.entries[p.name]) {
+            p.parent.entries[p.name] = makeFile('');
+          }
+        });
+        return code;
+      },
+
+      mkdir: function (args) {
+        if (!args.length) {
+          outErr('mkdir: missing operand');
+          return 1;
+        }
+        var code = 0;
+        args.forEach(function (a) {
+          var p = resolveParent(a);
+          if (!p) {
+            outErr("mkdir: cannot create directory '" + a + "': No such file or directory");
+            code = 1;
+            return;
+          }
+          if (p.parent.entries[p.name]) {
+            outErr("mkdir: cannot create directory '" + a + "': File exists");
+            code = 1;
+            return;
+          }
+          p.parent.entries[p.name] = makeDir({});
+        });
+        return code;
+      },
+
+      cp: function (args) {
+        if (args.length < 2) {
+          outErr('cp: usage: cp <source> <dest>');
+          return 1;
+        }
+        var src = resolvePath(args[0]);
+        if (!src) {
+          outErr("cp: cannot stat '" + args[0] + "': No such file or directory");
+          return 1;
+        }
+        if (src.node.type !== 'file') {
+          outErr("cp: omitting directory '" + args[0] + "'");
+          return 1;
+        }
+        var dstExisting = resolvePath(args[1]);
+        if (dstExisting && dstExisting.node.type === 'dir') {
+          var base = src.parts[src.parts.length - 1];
+          dstExisting.node.entries[base] = makeFile(src.node.content);
+          return 0;
+        }
+        var p = resolveParent(args[1]);
+        if (!p) {
+          outErr("cp: cannot create regular file '" + args[1] + "': No such file or directory");
+          return 1;
+        }
+        p.parent.entries[p.name] = makeFile(src.node.content);
+        return 0;
+      },
+
+      mv: function (args) {
+        if (args.length < 2) {
+          outErr('mv: usage: mv <source> <dest>');
+          return 1;
+        }
+        var srcParent = resolveParent(args[0]);
+        if (!srcParent || !srcParent.parent.entries[srcParent.name]) {
+          outErr("mv: cannot stat '" + args[0] + "': No such file or directory");
+          return 1;
+        }
+        var node = srcParent.parent.entries[srcParent.name];
+        var dstExisting = resolvePath(args[1]);
+        if (dstExisting && dstExisting.node.type === 'dir') {
+          dstExisting.node.entries[srcParent.name] = node;
+          delete srcParent.parent.entries[srcParent.name];
+          return 0;
+        }
+        var dstParent = resolveParent(args[1]);
+        if (!dstParent) {
+          outErr("mv: cannot move '" + args[0] + "' to '" + args[1] + "': No such file or directory");
+          return 1;
+        }
+        var srcPrefix = srcParent.parts.join('/');
+        var dstPrefix = dstParent.parts.join('/');
+        if (dstPrefix === srcPrefix || dstPrefix.indexOf(srcPrefix + '/') === 0) {
+          outErr("mv: cannot move '" + args[0] + "' to a subdirectory of itself");
+          return 1;
+        }
+        dstParent.parent.entries[dstParent.name] = node;
+        delete srcParent.parent.entries[srcParent.name];
+        return 0;
+      },
+
+      rm: function (args) {
+        var recursive = false;
+        var targets = [];
+        args.forEach(function (a) {
+          if (a === '-r' || a === '-rf' || a === '-R') recursive = true;
+          else targets.push(a);
+        });
+        if (!targets.length) {
+          outErr('rm: missing operand');
+          return 1;
+        }
+        var code = 0;
+        targets.forEach(function (t) {
+          var p = resolveParent(t);
+          if (!p || !p.parent.entries[p.name]) {
+            outErr("rm: cannot remove '" + t + "': No such file or directory");
+            code = 1;
+            return;
+          }
+          var entry = p.parent.entries[p.name];
+          if (entry.type === 'dir' && !recursive) {
+            outErr("rm: cannot remove '" + t + "': Is a directory (use -r)");
+            code = 1;
+            return;
+          }
+          delete p.parent.entries[p.name];
+        });
+        return code;
+      },
+
+      resetfs: function () {
+        try { localStorage.removeItem(MESSAGE_KEY); } catch (e) {}
+        rootFs = buildRootFs();
+        cwdParts = ['home', 'aromal'];
+        oldCwdParts = ['home', 'aromal'];
+        updatePromptUi();
+        outText('filesystem restored to initial state', 'text-[var(--tty-green)]');
+        return 0;
+      },
+
+      cat: function (args, stdin) {
+        var ok = readTextInputs(args, stdin, 'cat', function (chunks) {
+          outText(chunks.map(function (c) { return c.content; }).join('\n'));
+        });
+        return ok ? 0 : 1;
+      },
+
+      nano: function (args) {
+        if (activeSink) {
+          outErr('nano: standard output is not a terminal');
+          return 1;
+        }
+        var target = args[0];
+        if (!target) {
+          outErr('usage: nano <file>');
+          return 1;
+        }
+        var res = resolvePath(target);
         if (!res) {
-          printText('cat: ' + args[0] + ': No such file or directory', 'text-[#F87171]');
-          return;
+          if (isMessagePath(normalizePathParts(target))) {
+            var p = resolveParent(target);
+            if (p) {
+              var msgText = loadMessageText();
+              p.parent.entries[p.name] = makeFile(msgText);
+              openNano(formatCwd(p.parts), msgText, p.parts);
+              return 0;
+            }
+          }
+          outErr('nano: ' + target + ': No such file or directory (read-only mode)');
+          return 1;
         }
         if (res.node.type === 'dir') {
-          printText('cat: ' + args[0] + ': Is a directory', 'text-[#F87171]');
-          return;
+          outErr('nano: ' + target + ': Is a directory');
+          return 1;
         }
-        printText(res.node.content || '');
+        openNano(formatCwd(res.parts), res.node.content || '', res.parts);
+        return 0;
       },
-      head: function (args) {
+
+      head: function (args, stdin) {
         var count = 10;
-        var fileArg = '';
+        var fileArgs = [];
         for (var i = 0; i < args.length; i++) {
           var arg = args[i];
           if (arg === '-n') {
             var nextVal = parseInt(args[i + 1], 10);
             if (isNaN(nextVal) || nextVal < 0) {
-              printText('head: invalid number of lines: \'' + (args[i + 1] || '') + '\'', 'text-[#F87171]');
-              return;
+              outErr("head: invalid number of lines: '" + (args[i + 1] || '') + "'");
+              return 1;
             }
             count = nextVal;
             i++;
           } else if (/^-\d+$/.test(arg)) {
             count = parseInt(arg.slice(1), 10);
-          } else if (!fileArg) {
-            fileArg = arg;
+          } else {
+            fileArgs.push(arg);
           }
         }
-        if (!fileArg) {
-          printText('head: missing file operand', 'text-[#F87171]');
-          return;
-        }
-        var res = resolvePath(fileArg);
-        if (!res || res.node.type !== 'file') {
-          printText('head: cannot open \'' + fileArg + '\'', 'text-[#F87171]');
-          return;
-        }
-        if (count === 0) return;
-        printText((res.node.content || '').split('\n').slice(0, count).join('\n'));
+        var ok = readTextInputs(fileArgs, stdin, 'head', function (chunks) {
+          if (count === 0) return;
+          var text = chunks.map(function (c) { return c.content; }).join('\n');
+          outText(text.split('\n').slice(0, count).join('\n'));
+        });
+        return ok ? 0 : 1;
       },
-      tree: function (args) {
-        var res = resolvePath(args[0] || '.');
-        if (!res || res.node.type !== 'dir') {
-          printText('tree: invalid directory', 'text-[#F87171]');
-          return;
+
+      tail: function (args, stdin) {
+        var count = 10;
+        var fileArgs = [];
+        for (var i = 0; i < args.length; i++) {
+          var arg = args[i];
+          if (arg === '-n') {
+            var nextVal = parseInt(args[i + 1], 10);
+            if (isNaN(nextVal) || nextVal < 0) {
+              outErr("tail: invalid number of lines: '" + (args[i + 1] || '') + "'");
+              return 1;
+            }
+            count = nextVal;
+            i++;
+          } else if (/^-\d+$/.test(arg)) {
+            count = parseInt(arg.slice(1), 10);
+          } else {
+            fileArgs.push(arg);
+          }
         }
-        var out = [args[0] || formatCwd()];
-        function walk(dir, prefix) {
+        var ok = readTextInputs(fileArgs, stdin, 'tail', function (chunks) {
+          if (count === 0) return;
+          var text = chunks.map(function (c) { return c.content; }).join('\n');
+          var lines = text.split('\n');
+          if (lines.length && lines[lines.length - 1] === '') lines.pop();
+          outText(lines.slice(-count).join('\n'));
+        });
+        return ok ? 0 : 1;
+      },
+
+      wc: function (args, stdin) {
+        var modeL = false, modeW = false, modeC = false;
+        var fileArgs = [];
+        args.forEach(function (a) {
+          if (a.charAt(0) === '-') {
+            if (a.indexOf('l') !== -1) modeL = true;
+            if (a.indexOf('w') !== -1) modeW = true;
+            if (a.indexOf('c') !== -1) modeC = true;
+          } else {
+            fileArgs.push(a);
+          }
+        });
+        var anyFlag = modeL || modeW || modeC;
+        if (!anyFlag) { modeL = true; modeW = true; modeC = true; }
+
+        var ok = readTextInputs(fileArgs, stdin, 'wc', function (chunks) {
+          var totL = 0, totW = 0, totC = 0;
+          var linesOut = [];
+          chunks.forEach(function (ch) {
+            var s = ch.content || '';
+            var l = s === '' ? 0 : s.split('\n').length;
+            var w = s.trim() ? s.trim().split(/\s+/).length : 0;
+            var c = s.length;
+            totL += l; totW += w; totC += c;
+            var cols = [];
+            if (modeL) cols.push(String(l).padStart(5, ' '));
+            if (modeW) cols.push(String(w).padStart(5, ' '));
+            if (modeC) cols.push(String(c).padStart(5, ' '));
+            linesOut.push(cols.join(' ') + (ch.name === '(stdin)' ? '' : '  ' + ch.name));
+          });
+          if (chunks.length > 1) {
+            var tCols = [];
+            if (modeL) tCols.push(String(totL).padStart(5, ' '));
+            if (modeW) tCols.push(String(totW).padStart(5, ' '));
+            if (modeC) tCols.push(String(totC).padStart(5, ' '));
+            linesOut.push(tCols.join(' ') + '  total');
+          }
+          outText(linesOut.join('\n'));
+        });
+        return ok ? 0 : 1;
+      },
+
+      sort: function (args, stdin) {
+        var reverse = false;
+        var fileArgs = [];
+        args.forEach(function (a) {
+          if (a === '-r') reverse = true;
+          else fileArgs.push(a);
+        });
+        var ok = readTextInputs(fileArgs, stdin, 'sort', function (chunks) {
+          var lines = chunks.map(function (c) { return c.content; }).join('\n').split('\n').filter(function (l) {
+            return l !== '';
+          });
+          lines.sort();
+          if (reverse) lines.reverse();
+          outText(lines.join('\n'));
+        });
+        return ok ? 0 : 1;
+      },
+
+      tree: function (args) {
+        var maxDepth = Infinity;
+        var target = '.';
+        for (var i = 0; i < args.length; i++) {
+          if (args[i] === '-L') {
+            var d = parseInt(args[i + 1], 10);
+            if (isNaN(d) || d < 1) {
+              outErr('tree: invalid level, must be greater than 0');
+              return 1;
+            }
+            maxDepth = d;
+            i++;
+          } else {
+            target = args[i];
+          }
+        }
+        var res = resolvePath(target);
+        if (!res || res.node.type !== 'dir') {
+          outErr('tree: invalid directory: ' + target);
+          return 1;
+        }
+        var out = [target === '.' ? formatCwd() : target];
+        var dirs = 0, files = 0;
+        function walk(dir, prefix, depth) {
+          if (depth > maxDepth) return;
           var keys = Object.keys(dir.entries).sort();
           keys.forEach(function (k, idx) {
             var last = idx === keys.length - 1;
             var branch = last ? '└── ' : '├── ';
             var child = dir.entries[k];
-            out.push(prefix + branch + k + (child.type === 'dir' ? '/' : ''));
-            if (child.type === 'dir') walk(child, prefix + (last ? '    ' : '│   '));
-          });
-        }
-        walk(res.node, '');
-        printText(out.join('\n'));
-      },
-      grep: function (args) {
-        var term = args[0];
-        if (!term) {
-          printText('usage: grep <pattern>', 'text-[#F87171]');
-          return;
-        }
-        var needle = term.toLowerCase();
-        var hits = [];
-        var home = rootFs.entries.home.entries.aromal;
-        function searchDir(dir, prefix) {
-          Object.keys(dir.entries).forEach(function (k) {
-            var node = dir.entries[k];
-            var p = prefix ? prefix + '/' + k : k;
-            if (node.type === 'dir') {
-              searchDir(node, p);
-            } else if ((node.content || '').toLowerCase().indexOf(needle) !== -1 || k.toLowerCase().indexOf(needle) !== -1) {
-              var line = (node.content || '').split('\n').find(function (l) { return l.toLowerCase().indexOf(needle) !== -1; }) || '';
-              hits.push('<span class="text-[#60A5FA]">' + escapeHtml(p) + '</span>: ' + escapeHtml(line.trim()));
+            if (child.type === 'dir') {
+              dirs++;
+              out.push(prefix + branch + k + '/');
+              if (depth < maxDepth) walk(child, prefix + (last ? '    ' : '│   '), depth + 1);
+            } else {
+              files++;
+              out.push(prefix + branch + k);
             }
           });
         }
-        searchDir(home, '~');
-        if (!hits.length) printText('no matches for \'' + term + '\'', 'text-[#71717A]');
-        else printHtml(hits.slice(0, 25).join('\n'));
+        walk(res.node, '', 1);
+        out.push('', dirs + ' directories, ' + files + ' files');
+        outText(out.join('\n'));
+        return 0;
       },
+
+      find: function (args) {
+        var startPath = '.';
+        var namePat = '';
+        for (var i = 0; i < args.length; i++) {
+          if (args[i] === '-name' && args[i + 1]) {
+            namePat = args[i + 1];
+            i++;
+          } else if (args[i].charAt(0) !== '-') {
+            startPath = args[i];
+          }
+        }
+        var res = resolvePath(startPath);
+        if (!res) {
+          outErr("find: '" + startPath + "': No such file or directory");
+          return 1;
+        }
+        var rx = namePat ? globToRegex(namePat) : null;
+        var results = [];
+        var baseLabel = startPath === '.' ? '.' : formatCwd(res.parts);
+        function walk(node, pathStr, name) {
+          if (!rx || rx.test(name)) results.push(pathStr + (node.type === 'dir' && pathStr !== '.' ? '/' : ''));
+          if (node.type === 'dir') {
+            Object.keys(node.entries).sort().forEach(function (k) {
+              var nextPath = pathStr === '/' ? '/' + k : pathStr + '/' + k;
+              walk(node.entries[k], nextPath, k);
+            });
+          }
+        }
+        walk(res.node, baseLabel, res.parts[res.parts.length - 1] || '/');
+        if (results.length) outText(results.join('\n'));
+        return 0;
+      },
+
+      grep: function (args, stdin) {
+        var caseInsensitive = false;
+        var showLineNum = false;
+        var countOnly = false;
+        var positional = [];
+        args.forEach(function (a) {
+          if (a.charAt(0) === '-' && a.length > 1) {
+            if (a.indexOf('i') !== -1) caseInsensitive = true;
+            if (a.indexOf('n') !== -1) showLineNum = true;
+            if (a.indexOf('c') !== -1) countOnly = true;
+          } else {
+            positional.push(a);
+          }
+        });
+        var pattern = positional[0];
+        if (!pattern) {
+          outErr('usage: grep [-i] [-n] [-c] <pattern> [path...]');
+          return 1;
+        }
+        var targets = positional.slice(1);
+        var needle = caseInsensitive ? pattern.toLowerCase() : pattern;
+
+        function highlightLine(line) {
+          var src = String(line);
+          if (!needle.length) return escapeHtml(src);
+          var hay = caseInsensitive ? src.toLowerCase() : src;
+          var idx = hay.indexOf(needle);
+          if (idx === -1) return escapeHtml(src);
+          var out = '';
+          var pos = 0;
+          while (idx !== -1) {
+            out += escapeHtml(src.slice(pos, idx));
+            out += '<span class="bg-[var(--tty-mark-bg)] text-[var(--tty-mark-fg)] font-semibold">' + escapeHtml(src.slice(idx, idx + pattern.length)) + '</span>';
+            pos = idx + pattern.length;
+            idx = hay.indexOf(needle, pos);
+          }
+          out += escapeHtml(src.slice(pos));
+          return out;
+        }
+
+        function matchLines(text, labelPrefix, showPrefix) {
+          var lines = String(text || '').split('\n');
+          var matchedHtml = [];
+          var matchedPlain = [];
+          lines.forEach(function (line, i) {
+            var hay = caseInsensitive ? line.toLowerCase() : line;
+            if (hay.indexOf(needle) !== -1) {
+              var numHtml = showLineNum ? '<span class="text-[var(--tty-green)]">' + (i + 1) + '</span>:' : '';
+              var numPlain = showLineNum ? (i + 1) + ':' : '';
+              var preHtml = showPrefix ? '<span class="text-[var(--tty-blue)]">' + escapeHtml(labelPrefix) + '</span>:' : '';
+              var prePlain = showPrefix ? labelPrefix + ':' : '';
+              matchedHtml.push(preHtml + numHtml + highlightLine(line));
+              matchedPlain.push(prePlain + numPlain + line);
+            }
+          });
+          return { html: matchedHtml, plain: matchedPlain };
+        }
+
+        if (!targets.length && stdin !== null && stdin !== undefined) {
+          var resStdin = matchLines(stdin, '', false);
+          if (countOnly) {
+            outText(String(resStdin.plain.length));
+            return resStdin.plain.length ? 0 : 1;
+          }
+          if (!resStdin.plain.length) return 1;
+          outHtml(resStdin.html.join('\n'), resStdin.plain.join('\n'));
+          return 0;
+        }
+
+        if (!targets.length) targets = ['~'];
+        var allHtml = [];
+        var allPlain = [];
+        var totalHits = 0;
+
+        function scanNode(node, displayPath, multi) {
+          if (node.type === 'file') {
+            var m = matchLines(node.content, displayPath, multi);
+            totalHits += m.plain.length;
+            if (!countOnly && m.plain.length) {
+              allHtml = allHtml.concat(m.html);
+              allPlain = allPlain.concat(m.plain);
+            }
+          } else {
+            Object.keys(node.entries).sort().forEach(function (k) {
+              var p = displayPath === '~' ? '~/' + k : (displayPath === '/' ? '/' + k : displayPath + '/' + k);
+              scanNode(node.entries[k], p, true);
+            });
+          }
+        }
+
+        for (var t = 0; t < targets.length; t++) {
+          var resolved = resolvePath(targets[t]);
+          if (!resolved) {
+            outErr('grep: ' + targets[t] + ': No such file or directory');
+            return 1;
+          }
+          var multi = targets.length > 1 || resolved.node.type === 'dir';
+          scanNode(resolved.node, targets[t] === '.' ? formatCwd() : targets[t], multi);
+        }
+
+        if (countOnly) {
+          outText(String(totalHits));
+          return totalHits ? 0 : 1;
+        }
+        if (!allPlain.length) {
+          if (!activeSink) outText("no matches for '" + pattern + "'", 'text-[var(--tty-dim)]');
+          return 1;
+        }
+        outHtml(allHtml.slice(0, 60).join('\n'), allPlain.slice(0, 60).join('\n'));
+        if (allPlain.length > 60) {
+          outText('... (' + (allPlain.length - 60) + ' more lines truncated)', 'text-[var(--tty-dim)]');
+        }
+        return 0;
+      },
+
+      search: function (args) {
+        if (!args.length) {
+          outErr('usage: search <query>');
+          return 1;
+        }
+        return builtins.grep(['-in', args.join(' '), '~']);
+      },
+
+      about: function () {
+        outText(seed.about || '');
+        return 0;
+      },
+
+      skills: function (args) {
+        var q = (args[0] || '').toLowerCase();
+        var list = seed.skillsList || [];
+        var filtered = q
+          ? list.filter(function (g) {
+              return g.group.toLowerCase().indexOf(q) !== -1 || g.items.join(' ').toLowerCase().indexOf(q) !== -1;
+            })
+          : list;
+        if (!filtered.length) {
+          outText("No skill groups matched '" + args[0] + "'", 'text-[var(--tty-dim)]');
+          return 1;
+        }
+        var lines = [];
+        filtered.forEach(function (g) {
+          lines.push('<span class="text-[var(--tty-green)] font-semibold">' + escapeHtml(g.group.toUpperCase()) + '</span>');
+          lines.push('  ' + escapeHtml(g.items.join(' · ')));
+          lines.push('');
+        });
+        outHtml(lines.join('\n').trim());
+        return 0;
+      },
+
+      projects: function (args) {
+        var q = (args[0] || 'all').toLowerCase();
+        var list = seed.projectsList || [];
+        var filtered = q === 'all'
+          ? list
+          : list.filter(function (p) {
+              return (
+                p.visibility.toLowerCase() === q ||
+                p.category.toLowerCase().indexOf(q) !== -1 ||
+                p.name.toLowerCase().indexOf(q) !== -1 ||
+                p.stack.join(' ').toLowerCase().indexOf(q) !== -1
+              );
+            });
+        if (!filtered.length) {
+          outText("No projects matched '" + args[0] + "'. Try: all, public, private, ai, systems, tools, iot, edtech.", 'text-[var(--tty-dim)]');
+          return 1;
+        }
+        var html = [];
+        var plain = [];
+        filtered.forEach(function (p) {
+          var visCls = p.visibility === 'Private' ? 'text-[var(--tty-red)]' : (p.visibility === 'Featured' ? 'text-[var(--tty-amber)]' : 'text-[var(--tty-green)]');
+          var linkPart = p.url ? '  ' + safeLink(p.url, '[open]') : '  <span class="text-[var(--tty-dim)]">[locked]</span>';
+          html.push(
+            '<span class="' + visCls + '">[' + escapeHtml(p.visibility.toUpperCase().padEnd(8, ' ')) + ']</span> ' +
+            '<span class="text-[var(--tty-ink)] font-semibold">' + escapeHtml(p.name) + '</span> ' +
+            '<span class="text-[var(--tty-dim)]">(' + escapeHtml(p.category + ' · ' + p.year) + ')</span>' +
+            linkPart
+          );
+          html.push('           <span class="text-[var(--tty-muted)]">' + escapeHtml(p.stack.slice(0, 4).join(' · ')) + '</span>');
+          plain.push('[' + p.visibility.toUpperCase() + '] ' + p.name + ' (' + p.category + ' · ' + p.year + ') — ' + p.stack.join(', '));
+        });
+        outHtml(html.join('\n'), plain.join('\n'));
+        return 0;
+      },
+
+      experience: function () {
+        var list = seed.experienceList || [];
+        var html = [];
+        list.forEach(function (e, i) {
+          if (i > 0) html.push('');
+          html.push('<span class="text-[var(--tty-green)] font-semibold">' + escapeHtml(e.role) + '</span> — <span class="text-[var(--tty-ink)]">' + escapeHtml(e.organization) + '</span>');
+          html.push('<span class="text-[var(--tty-blue)]">' + escapeHtml(e.period) + '</span> <span class="text-[var(--tty-dim)]">[' + escapeHtml(e.status) + ']</span>');
+          html.push('<span class="text-[var(--tty-body)]">' + escapeHtml(e.description) + '</span>');
+          html.push('<span class="text-[var(--tty-dim)]">Tags: ' + escapeHtml(e.tags.join(' · ')) + '</span>');
+        });
+        outHtml(html.join('\n'));
+        return 0;
+      },
+
+      education: function () {
+        var list = seed.educationList || [];
+        var html = [];
+        list.forEach(function (ed, i) {
+          if (i > 0) html.push('');
+          html.push('<span class="text-[var(--tty-green)] font-semibold">' + escapeHtml(ed.degree) + '</span>');
+          html.push('<span class="text-[var(--tty-ink)]">' + escapeHtml(ed.institution) + '</span> <span class="text-[var(--tty-blue)]">(' + escapeHtml(ed.period) + ')</span>');
+          html.push('<span class="text-[var(--tty-body)]">' + escapeHtml(ed.description) + '</span>');
+          if (ed.projects && ed.projects.length) {
+            html.push('<span class="text-[var(--tty-dim)]">Projects: ' + escapeHtml(ed.projects.join(' · ')) + '</span>');
+          }
+        });
+        outHtml(html.join('\n'));
+        return 0;
+      },
+
+      certs: function () {
+        var list = seed.certificatesList || [];
+        var html = [];
+        list.forEach(function (c) {
+          html.push(
+            '<span class="text-[var(--tty-amber)]">[' + escapeHtml(c.tag.padEnd(10, ' ')) + ']</span> ' +
+            '<span class="text-[var(--tty-ink)] font-semibold">' + escapeHtml(c.title) + '</span> ' +
+            '<span class="text-[var(--tty-muted)]">— ' + escapeHtml(c.issuer) + '</span>  ' +
+            safeLink(c.file, '[view]') + ' <span class="text-[var(--tty-dim)]">(open ' + escapeHtml(c.key) + ')</span>'
+          );
+        });
+        outHtml(html.join('\n'));
+        return 0;
+      },
+
+      'case-study': function () {
+        outText(seed.caseStudyText || '');
+        return 0;
+      },
+
+      notes: function (args) {
+        var list = seed.notesList || [];
+        if (args[0]) {
+          var q = args[0].toLowerCase();
+          var idx = /^\d+$/.test(q) ? parseInt(q, 10) - 1 : -1;
+          var match = idx >= 0 && list[idx]
+            ? list[idx]
+            : list.find(function (n) {
+                return n.slug.toLowerCase().indexOf(q) !== -1 || n.title.toLowerCase().indexOf(q) !== -1;
+              });
+          if (!match) {
+            outErr("notes: no article matching '" + args[0] + "'");
+            return 1;
+          }
+          var fileNode = resolvePath('~/notes/' + match.file);
+          if (fileNode && fileNode.node.type === 'file') {
+            outText(fileNode.node.content);
+            return 0;
+          }
+        }
+        var html = [];
+        list.forEach(function (n) {
+          html.push(
+            '<span class="text-[var(--tty-green)]">[' + n.index + ']</span> ' +
+            '<span class="text-[var(--tty-ink)] font-semibold">' + escapeHtml(n.title) + '</span> ' +
+            '<span class="text-[var(--tty-dim)]">(' + escapeHtml(n.tag + ' · ' + n.date + ' · ' + n.readTime) + ')</span>  ' +
+            safeLink('/blog/' + n.slug, '[read]')
+          );
+        });
+        html.push('', '<span class="text-[var(--tty-dim)]">Tip: run `notes 1` or `cat ~/notes/&lt;file&gt;` to read in terminal.</span>');
+        outHtml(html.join('\n'));
+        return 0;
+      },
+
+      contact: function () {
+        var c = seed.copyTargets || {};
+        var html = [
+          '<span class="text-[var(--tty-green)] font-semibold">DIRECT CONTACT CHANNELS</span>',
+          '  EMAIL      ' + safeLink('mailto:' + c.email, c.email) + '  <span class="text-[var(--tty-dim)]">(copy email)</span>',
+          '  PHONE      ' + safeLink('tel:' + String(c.phone || '').replace(/\s+/g, ''), c.phone) + '  <span class="text-[var(--tty-dim)]">(copy phone)</span>',
+          '  GITHUB     ' + safeLink(c.github, c.github),
+          '  LINKEDIN   ' + safeLink(c.linkedin, c.linkedin),
+          '  INSTAGRAM  ' + safeLink(c.instagram, c.instagram),
+          '  SYNCIFY    ' + safeLink(c.syncify, c.syncify),
+          '  WEBSITE    ' + safeLink(c.website, c.website),
+        ];
+        outHtml(html.join('\n'), seed.contact || '');
+        return 0;
+      },
+
+      copy: function (args) {
+        var key = (args[0] || '').toLowerCase();
+        var targets = seed.copyTargets || {};
+        var val = key === 'pwd' ? ('/' + cwdParts.join('/')) : targets[key];
+        if (!val) {
+          outErr('copy: specify one of: ' + Object.keys(targets).concat(['pwd']).join(', '));
+          return 1;
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(val).then(function () {
+            outText('copied to clipboard: ' + val, 'text-[var(--tty-green)]');
+          }).catch(function () {
+            outText(val, 'text-[var(--tty-body)]');
+          });
+        } else {
+          outText(val, 'text-[var(--tty-body)]');
+        }
+        return 0;
+      },
+
       neofetch: function () {
         var lines = [
-          '<span class="text-[#4ADE80] font-semibold">   _____ ___   </span>   <span class="text-[#4ADE80] font-semibold">aromal</span>@<span class="text-[#4ADE80] font-semibold">syncify</span>',
-          '<span class="text-[#4ADE80] font-semibold">  / ___//   |  </span>   --------------',
-          '<span class="text-[#4ADE80] font-semibold">  \\__ \\/ /| |  </span>   <span class="text-[#60A5FA]">OS</span>: Syncify-OS (Ubuntu 24.04 LTS)',
-          '<span class="text-[#4ADE80] font-semibold"> ___/ / ___ |  </span>   <span class="text-[#60A5FA]">Host</span>: Kerala, IN · UTC+05:30',
-          '<span class="text-[#4ADE80] font-semibold">/____/_/  |_|  </span>   <span class="text-[#60A5FA]">Role</span>: Software Dev &amp; Co-Founder',
-          '                  <span class="text-[#60A5FA]">Shell</span>: bash 5.2.21',
-          '                  <span class="text-[#60A5FA]">Stack</span>: Python, TypeScript, Go, Redis, Docker',
-          '                  <span class="text-[#60A5FA]">Repos</span>: ' + escapeHtml(seed.repoCount || 20) + ' indexed',
+          '<span class="text-[var(--tty-green)] font-semibold">   _____ ___   </span>   <span class="text-[var(--tty-green)] font-semibold">aromal</span>@<span class="text-[var(--tty-green)] font-semibold">syncify</span>',
+          '<span class="text-[var(--tty-green)] font-semibold">  / ___//   |  </span>   --------------',
+          '<span class="text-[var(--tty-green)] font-semibold">  \\__ \\/ /| |  </span>   <span class="text-[var(--tty-blue)]">OS</span>: Ubuntu 24.04.1 LTS x86_64',
+          '<span class="text-[var(--tty-green)] font-semibold"> ___/ / ___ |  </span>   <span class="text-[var(--tty-blue)]">Host</span>: aromal.syncify.in',
+          '<span class="text-[var(--tty-green)] font-semibold">/____/_/  |_|  </span>   <span class="text-[var(--tty-blue)]">Kernel</span>: 6.8.0-45-generic',
+          '                  <span class="text-[var(--tty-blue)]">Shell</span>: bash 5.2.21',
+          '                  <span class="text-[var(--tty-blue)]">Role</span>: Software Developer &amp; Co-Founder',
+          '                  <span class="text-[var(--tty-blue)]">Location</span>: Kerala, IN (UTC+05:30)',
+          '                  <span class="text-[var(--tty-blue)]">Stack</span>: Python, TypeScript, Go, Redis, Docker',
+          '                  <span class="text-[var(--tty-blue)]">Repos</span>: ' + escapeHtml(seed.repoCount || 20) + ' indexed',
+          '                  <span class="text-[var(--tty-blue)]">Theme</span>: ' + escapeHtml(getThemeMode()),
         ];
-        printHtml(lines.join('\n'));
+        outHtml(lines.join('\n'));
+        return 0;
       },
+
       open: function (args) {
-        var target = (args[0] || '').toLowerCase().replace(/\.(pdf|txt|md)$/, '');
+        var target = (args[0] || '').toLowerCase().replace(/\.(pdf|txt|md|repo)$/, '');
         var links = seed.links || {};
         if (!target || !links[target]) {
-          printText('open: specify one of: ' + Object.keys(links).join(', '), 'text-[#A1A1AA]');
-          return;
+          outText('open: specify a route, social, cert, or repo name. Examples: open github, open resume, open profile, open rag-gateway, open iedc', 'text-[var(--tty-muted)]');
+          return 1;
         }
         var url = links[target];
-        if (url.charAt(0) === '/' && url.indexOf('.pdf') === -1) {
+        if (url.charAt(0) === '/' && url.indexOf('.pdf') === -1 && url.indexOf('.jpg') === -1) {
+          window.location.href = url;
+        } else if (url.indexOf('mailto:') === 0 || url.indexOf('tel:') === 0) {
           window.location.href = url;
         } else {
           window.open(url, '_blank', 'noopener,noreferrer');
         }
-        printText('Opening ' + url + ' ...', 'text-[#4ADE80]');
+        outText('Opening ' + url + ' ...', 'text-[var(--tty-green)]');
+        return 0;
       },
+
       kiducode: function () {
         var url = (seed.links && seed.links.kiducode) || 'https://www.kiducode.com';
-        printText('Navigating to ' + url + ' ...', 'text-[#4ADE80]');
+        outText('Navigating to ' + url + ' ...', 'text-[var(--tty-green)]');
         window.location.assign(url);
+        return 0;
       },
+
       syncify: function () {
         var url = (seed.links && seed.links.syncify) || 'https://www.syncify.in';
-        printText('Navigating to ' + url + ' ...', 'text-[#4ADE80]');
+        outText('Navigating to ' + url + ' ...', 'text-[var(--tty-green)]');
         window.location.assign(url);
+        return 0;
       },
+
       theme: function (args) {
-        var mode = (args[0] || '').toLowerCase();
+        var mode = (args[0] || 'toggle').toLowerCase();
         var light;
         if (mode === 'light' || mode === 'white') {
           document.documentElement.classList.add('light');
@@ -590,45 +2418,296 @@ const fsSeed = {
         } else if (mode === 'dark') {
           document.documentElement.classList.remove('light');
           light = false;
-        } else {
+        } else if (mode === 'toggle' || !mode) {
           light = document.documentElement.classList.toggle('light');
+        } else {
+          outErr("theme: usage: theme [dark|light|toggle]");
+          return 1;
         }
         try { localStorage.setItem('nothing-theme', light ? 'light' : 'dark'); } catch (e) {}
         window.dispatchEvent(new CustomEvent('nothing-theme-change', { detail: { light: light } }));
-        printText('site theme -> ' + (light ? 'light' : 'dark'), 'text-[#4ADE80]');
+        outText('site theme -> ' + (light ? 'light' : 'dark'), 'text-[var(--tty-green)]');
+        return 0;
       },
+
       clear: function () {
         output.innerHTML = '';
+        return 0;
       },
+
       exit: function () {
         setOpen(false);
+        return 0;
       },
-      quit: function () {
-        setOpen(false);
-      },
-      logout: function () {
-        setOpen(false);
-      }
     };
+
+    // Register aliases dynamically into builtins dispatch
+    Object.keys(aliases).forEach(function (al) {
+      if (!builtins[al]) {
+        builtins[al] = function (args, stdin) {
+          var parts = aliases[al].split(/\s+/);
+          var targetCmd = parts[0];
+          var extraArgs = parts.slice(1).concat(args || []);
+          return builtins[targetCmd](extraArgs, stdin);
+        };
+      }
+    });
+
+    // Quote-aware tokenizer producing tokens: { value, quoted, op, glob }
+    function tokenizeLine(raw) {
+      var tokens = [];
+      var cur = '';
+      var uqBuf = '';
+      var hasCur = false;
+      var curQuoted = false;
+      var i = 0;
+
+      function flushUq() {
+        if (!uqBuf) return;
+        cur += expandVars(uqBuf);
+        uqBuf = '';
+      }
+
+      function pushCur() {
+        if (!hasCur) return;
+        flushUq();
+        tokens.push({
+          value: cur,
+          quoted: curQuoted,
+          glob: !curQuoted && (cur.indexOf('*') !== -1 || cur.indexOf('?') !== -1),
+        });
+        cur = '';
+        uqBuf = '';
+        hasCur = false;
+        curQuoted = false;
+      }
+
+      while (i < raw.length) {
+        var ch = raw.charAt(i);
+        if (/\s/.test(ch)) {
+          pushCur();
+          i++;
+          continue;
+        }
+        if (ch === '#' && !hasCur) break;
+
+        var two = raw.slice(i, i + 2);
+        if (two === '&&' || two === '||' || two === '>>') {
+          pushCur();
+          tokens.push({ op: two });
+          i += 2;
+          continue;
+        }
+        if (ch === ';' || ch === '|' || ch === '>') {
+          pushCur();
+          tokens.push({ op: ch });
+          i++;
+          continue;
+        }
+        if (ch === "'" || ch === '"') {
+          flushUq();
+          var quote = ch;
+          curQuoted = true;
+          hasCur = true;
+          i++;
+          var buf = '';
+          while (i < raw.length && raw.charAt(i) !== quote) {
+            if (quote === '"' && raw.charAt(i) === '\\' && i + 1 < raw.length) {
+              buf += raw.charAt(i + 1);
+              i += 2;
+            } else {
+              buf += raw.charAt(i);
+              i++;
+            }
+          }
+          if (i < raw.length) i++;
+          cur += quote === "'" ? buf : expandVars(buf);
+          continue;
+        }
+        if (ch === '\\' && i + 1 < raw.length) {
+          flushUq();
+          hasCur = true;
+          cur += raw.charAt(i + 1);
+          i += 2;
+          continue;
+        }
+        hasCur = true;
+        uqBuf += ch;
+        i++;
+      }
+      pushCur();
+      return tokens;
+    }
+
+    function splitByOps(tokens, ops) {
+      var groups = [];
+      var cur = [];
+      for (var i = 0; i < tokens.length; i++) {
+        if (tokens[i].op && ops.indexOf(tokens[i].op) !== -1) {
+          groups.push({ tokens: cur, nextOp: tokens[i].op });
+          cur = [];
+        } else {
+          cur.push(tokens[i]);
+        }
+      }
+      groups.push({ tokens: cur, nextOp: null });
+      return groups;
+    }
+
+    function executePipeline(tokens) {
+      var stages = splitByOps(tokens, ['|']);
+      var stdin = null;
+
+      for (var s = 0; s < stages.length; s++) {
+        var st = stages[s].tokens;
+        if (!st.length) {
+          outErr('bash: syntax error near unexpected token `|`');
+          return 2;
+        }
+
+        // Extract optional > / >> redirection on the stage
+        var redirectMode = null;
+        var redirectTarget = null;
+        var cleanTokens = [];
+        for (var k = 0; k < st.length; k++) {
+          if (st[k].op === '>' || st[k].op === '>>') {
+            redirectMode = st[k].op;
+            if (!st[k + 1] || st[k + 1].op) {
+              outErr('bash: syntax error near unexpected token `newline`');
+              return 2;
+            }
+            redirectTarget = st[k + 1].value;
+            k++;
+          } else {
+            cleanTokens.push(st[k]);
+          }
+        }
+
+        if (!cleanTokens.length) return 0;
+        var cmd = cleanTokens[0].value.toLowerCase();
+        var rawArgs = cleanTokens.slice(1);
+        var args = [];
+        rawArgs.forEach(function (tok) {
+          if (tok.glob) {
+            args = args.concat(expandGlobArg(tok.value));
+          } else {
+            args.push(tok.value);
+          }
+        });
+
+        var fn = builtins[cmd];
+        if (!fn) {
+          outErr('bash: ' + cmd + ': command not found (type `help` for commands)');
+          return 127;
+        }
+
+        var isPiped = s < stages.length - 1;
+        var shouldCapture = isPiped || Boolean(redirectTarget);
+        var prevSink = activeSink;
+        if (shouldCapture) {
+          activeSink = { lines: [] };
+        }
+        var code = 0;
+        try {
+          var res = fn(args, stdin);
+          code = typeof res === 'number' ? res : 0;
+        } catch (err) {
+          outErr('error: ' + (err && err.message ? err.message : String(err)));
+          code = 1;
+        }
+        var captured = activeSink ? activeSink.lines.join('\n') : '';
+        activeSink = prevSink;
+
+        if (redirectTarget) {
+          var parentInfo = resolveParent(redirectTarget);
+          if (!parentInfo) {
+            outErr('bash: ' + redirectTarget + ': No such file or directory');
+            return 1;
+          }
+          var existing = parentInfo.parent.entries[parentInfo.name];
+          if (existing && existing.type === 'dir') {
+            outErr('bash: ' + redirectTarget + ': Is a directory');
+            return 1;
+          }
+          if (redirectMode === '>>' && existing) {
+            existing.content = (existing.content ? existing.content + '\n' : '') + captured;
+          } else {
+            parentInfo.parent.entries[parentInfo.name] = makeFile(captured);
+          }
+          if (isMessagePath(parentInfo.parts)) {
+            saveMessageText(parentInfo.parent.entries[parentInfo.name].content);
+          }
+          stdin = '';
+        } else if (isPiped) {
+          stdin = captured;
+        }
+
+        lastExit = code;
+      }
+      return lastExit;
+    }
+
+    function expandHistoryBang(trimmed) {
+      if (trimmed === '!!') {
+        if (!cmdHistory.length) {
+          outErr('bash: !!: event not found');
+          return null;
+        }
+        var lastCmd = cmdHistory[cmdHistory.length - 1];
+        outText(lastCmd, 'text-[var(--tty-dim)]');
+        return lastCmd;
+      }
+      if (/^!\d+$/.test(trimmed)) {
+        var idx = parseInt(trimmed.slice(1), 10) - 1;
+        if (!cmdHistory[idx]) {
+          outErr('bash: ' + trimmed + ': event not found');
+          return null;
+        }
+        outText(cmdHistory[idx], 'text-[var(--tty-dim)]');
+        return cmdHistory[idx];
+      }
+      return trimmed;
+    }
 
     function runLine(raw) {
       var trimmed = raw.trim();
-      printHtml(
-        '<span class="text-[#4ADE80] font-semibold">aromal@syncify</span><span class="text-[#A1A1AA]">:</span><span class="text-[#60A5FA] font-semibold">' +
+      outHtml(
+        '<span class="text-[var(--tty-green)] font-semibold">aromal@syncify</span><span class="text-[var(--tty-muted)]">:</span><span class="text-[var(--tty-blue)] font-semibold">' +
         escapeHtml(formatCwd()) +
-        '</span><span class="text-[#E4E4E7]">$ </span>' +
+        '</span><span class="text-[var(--tty-ink)]">$ </span>' +
         escapeHtml(raw)
       );
       if (!trimmed) return;
-      cmdHistory.push(trimmed);
+
+      var expanded = expandHistoryBang(trimmed);
+      if (expanded === null) {
+        lastExit = 1;
+        return;
+      }
+      trimmed = expanded.trim();
+      if (!trimmed) return;
+
+      if (cmdHistory[cmdHistory.length - 1] !== trimmed) {
+        cmdHistory.push(trimmed);
+        if (cmdHistory.length > 100) cmdHistory.shift();
+        saveHistory();
+      }
       histIdx = -1;
-      var parts = trimmed.split(/\s+/);
-      var cmd = parts[0].toLowerCase();
-      var args = parts.slice(1);
-      if (builtins[cmd]) {
-        builtins[cmd](args);
-      } else {
-        printText('bash: ' + cmd + ': command not found', 'text-[#F87171]');
+      draftLine = '';
+
+      var tokens = tokenizeLine(trimmed);
+      if (!tokens.length) return;
+
+      var chains = splitByOps(tokens, [';', '&&', '||']);
+      var shouldRun = true;
+      for (var c = 0; c < chains.length; c++) {
+        var seg = chains[c];
+        if (seg.tokens.length && shouldRun) {
+          lastExit = executePipeline(seg.tokens);
+        }
+        if (seg.nextOp === '&&') shouldRun = lastExit === 0;
+        else if (seg.nextOp === '||') shouldRun = lastExit !== 0;
+        else shouldRun = true;
       }
     }
 
@@ -707,59 +2786,357 @@ const fsSeed = {
       if (!sel) input.focus();
     });
 
+    if (nanoBuffer) {
+      nanoBuffer.addEventListener('input', function () {
+        if (nanoWritable) markNanoDirty();
+      });
+
+      nanoBuffer.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          e.stopPropagation();
+          if (nanoSavePromptOpen) closeNanoSavePrompt();
+          else if (nanoSearchOpen) closeNanoSearch();
+          else requestCloseNano();
+          return;
+        }
+        if (e.ctrlKey && !e.metaKey && !e.altKey) {
+          var k = e.key.toLowerCase();
+          if (k === 'x') {
+            e.preventDefault();
+            requestCloseNano();
+          } else if (k === 'w') {
+            e.preventDefault();
+            openNanoSearch();
+          } else if (k === 'g') {
+            e.preventDefault();
+            showNanoStatus(
+              nanoWritable
+                ? '[ Editable: Type message · ^O/^S Save · ^W Search · ^K Cut · ^U Uncut · ^X/Esc Exit ]'
+                : '[ Read-only viewer: ^W Search · ^C Pos · ^Y/^V Page · ^X/Esc Exit ]'
+            );
+          } else if (k === 'y') {
+            e.preventDefault();
+            pageNano(-1);
+          } else if (k === 'v') {
+            if (!nanoWritable) {
+              e.preventDefault();
+              pageNano(1);
+            }
+          } else if (k === 'c') {
+            if (nanoBuffer.selectionStart === nanoBuffer.selectionEnd) {
+              e.preventDefault();
+              showNanoCursorPos();
+            }
+          } else if (k === 'o' || k === 's') {
+            e.preventDefault();
+            saveNanoBuffer();
+          } else if (k === 'k') {
+            e.preventDefault();
+            if (!nanoWritable) {
+              showNanoStatus('[ File is read-only — editing disabled ]');
+              return;
+            }
+            var val = nanoBuffer.value;
+            var sPos = nanoBuffer.selectionStart || 0;
+            var ePos = nanoBuffer.selectionEnd || 0;
+            if (sPos !== ePos) {
+              nanoCutBuf = val.slice(sPos, ePos);
+              nanoBuffer.value = val.slice(0, sPos) + val.slice(ePos);
+              nanoBuffer.setSelectionRange(sPos, sPos);
+            } else {
+              var lineStart = val.lastIndexOf('\n', sPos - 1) + 1;
+              var nextNl = val.indexOf('\n', sPos);
+              var lineEnd = nextNl === -1 ? val.length : nextNl + 1;
+              nanoCutBuf = val.slice(lineStart, lineEnd);
+              nanoBuffer.value = val.slice(0, lineStart) + val.slice(lineEnd);
+              nanoBuffer.setSelectionRange(lineStart, lineStart);
+            }
+            markNanoDirty();
+            showNanoStatus('[ Cut text (Ctrl+U to uncut) ]');
+          } else if (k === 'u') {
+            if (nanoWritable) {
+              e.preventDefault();
+              if (!nanoCutBuf) return;
+              var curVal = nanoBuffer.value;
+              var uPos = nanoBuffer.selectionStart || 0;
+              var uEnd = nanoBuffer.selectionEnd || 0;
+              nanoBuffer.value = curVal.slice(0, uPos) + nanoCutBuf + curVal.slice(uEnd);
+              var nextCur = uPos + nanoCutBuf.length;
+              nanoBuffer.setSelectionRange(nextCur, nextCur);
+              markNanoDirty();
+            } else {
+              e.preventDefault();
+              showNanoStatus('[ File is read-only — editing disabled ]');
+            }
+          }
+          return;
+        }
+        if (e.key === 'Tab' && nanoWritable && !e.ctrlKey && !e.metaKey && !e.altKey) {
+          e.preventDefault();
+          var tVal = nanoBuffer.value;
+          var tStart = nanoBuffer.selectionStart || 0;
+          var tEnd = nanoBuffer.selectionEnd || 0;
+          nanoBuffer.value = tVal.slice(0, tStart) + '  ' + tVal.slice(tEnd);
+          nanoBuffer.setSelectionRange(tStart + 2, tStart + 2);
+          markNanoDirty();
+          return;
+        }
+        if (!nanoWritable && !e.ctrlKey && !e.metaKey && !e.altKey) {
+          if (e.key.length === 1 || e.key === 'Backspace' || e.key === 'Delete' || e.key === 'Enter' || e.key === 'Tab') {
+            e.preventDefault();
+            showNanoStatus('[ File is read-only — cannot modify ]');
+          }
+        }
+      });
+
+      ['paste', 'cut', 'drop'].forEach(function (ev) {
+        nanoBuffer.addEventListener(ev, function (e) {
+          if (!nanoWritable) {
+            e.preventDefault();
+            showNanoStatus('[ File is read-only — editing disabled ]');
+          } else {
+            setTimeout(markNanoDirty, 0);
+          }
+        });
+      });
+    }
+
+    if (nanoSavePrompt) {
+      nanoSavePrompt.querySelectorAll('[data-nano-save]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var choice = btn.getAttribute('data-nano-save');
+          if (choice === 'yes') {
+            saveNanoBuffer();
+            closeNano();
+          } else if (choice === 'no') {
+            closeNano();
+          } else {
+            closeNanoSavePrompt();
+          }
+        });
+      });
+
+      nanoSavePrompt.addEventListener('keydown', function (e) {
+        var k = e.key.toLowerCase();
+        if (k === 'y' || e.key === 'Enter') {
+          e.preventDefault();
+          e.stopPropagation();
+          saveNanoBuffer();
+          closeNano();
+        } else if (k === 'n') {
+          e.preventDefault();
+          e.stopPropagation();
+          closeNano();
+        } else if (k === 'c' || e.key === 'Escape') {
+          e.preventDefault();
+          e.stopPropagation();
+          closeNanoSavePrompt();
+          showNanoStatus('[ Cancelled ]');
+        }
+      });
+    }
+
+    if (nanoSearchForm && nanoSearchInput) {
+      nanoSearchForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        runNanoSearch(nanoSearchInput.value);
+      });
+      nanoSearchInput.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          e.stopPropagation();
+          closeNanoSearch();
+          showNanoStatus('[ Search cancelled ]');
+        }
+      });
+    }
+
+    if (nanoEl) {
+      nanoEl.querySelectorAll('[data-nano-act]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var act = btn.getAttribute('data-nano-act');
+          if (act === 'exit') requestCloseNano();
+          else if (act === 'whereis') openNanoSearch();
+          else if (act === 'help') {
+            showNanoStatus(
+              nanoWritable
+                ? '[ Editable: Type message · ^O/^S Save · ^W Search · ^K Cut · ^U Uncut · ^X/Esc Exit ]'
+                : '[ Read-only viewer: ^W Search · ^C Pos · ^Y/^V Page · ^X/Esc Exit ]'
+            );
+            if (nanoBuffer) nanoBuffer.focus();
+          } else if (act === 'pos') {
+            showNanoCursorPos();
+            if (nanoBuffer) nanoBuffer.focus();
+          } else if (act === 'prev') {
+            pageNano(-1);
+            if (nanoBuffer) nanoBuffer.focus();
+          } else if (act === 'next') {
+            pageNano(1);
+            if (nanoBuffer) nanoBuffer.focus();
+          } else if (act === 'write') {
+            saveNanoBuffer();
+            if (nanoBuffer) nanoBuffer.focus();
+          } else if (act === 'cut') {
+            if (!nanoWritable) {
+              showNanoStatus('[ File is read-only — editing disabled ]');
+            } else if (nanoBuffer) {
+              nanoBuffer.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true, cancelable: true }));
+            }
+            if (nanoBuffer) nanoBuffer.focus();
+          }
+        });
+      });
+    }
+
     window.addEventListener('keydown', function (e) {
       if (e.key === 'Escape' && isOpen) {
+        if (nanoOpen) {
+          e.preventDefault();
+          if (nanoSavePromptOpen) closeNanoSavePrompt();
+          else if (nanoSearchOpen) closeNanoSearch();
+          else requestCloseNano();
+          return;
+        }
         setOpen(false);
+      } else if (e.ctrlKey && !e.altKey && !e.metaKey && e.key === '`') {
+        e.preventDefault();
+        setOpen(!isOpen);
       }
     });
+
+    function longestCommonPrefix(arr) {
+      if (!arr.length) return '';
+      var prefix = arr[0];
+      for (var i = 1; i < arr.length; i++) {
+        while (arr[i].indexOf(prefix) !== 0) {
+          prefix = prefix.slice(0, -1);
+          if (!prefix) return '';
+        }
+      }
+      return prefix;
+    }
+
+    function completeWords(candidates, tokens, prefix) {
+      var matches = candidates.filter(function (c) { return c.indexOf(prefix) === 0; }).sort();
+      if (!matches.length) return false;
+      if (matches.length === 1) {
+        tokens[tokens.length - 1] = matches[0];
+        input.value = tokens.join(' ') + ' ';
+      } else {
+        var lcp = longestCommonPrefix(matches);
+        if (lcp.length > prefix.length) {
+          tokens[tokens.length - 1] = lcp;
+          input.value = tokens.join(' ');
+        }
+        outText(matches.join('   '), 'text-[var(--tty-muted)]');
+      }
+      return true;
+    }
 
     input.addEventListener('keydown', function (e) {
       if (e.key === 'ArrowUp' && cmdHistory.length) {
         e.preventDefault();
+        if (histIdx === -1) draftLine = input.value;
         histIdx = histIdx <= 0 ? cmdHistory.length - 1 : histIdx - 1;
         input.value = cmdHistory[histIdx] || '';
       } else if (e.key === 'ArrowDown' && cmdHistory.length) {
         e.preventDefault();
+        if (histIdx === -1) return;
         histIdx = histIdx >= cmdHistory.length - 1 ? -1 : histIdx + 1;
-        input.value = histIdx === -1 ? '' : (cmdHistory[histIdx] || '');
+        input.value = histIdx === -1 ? draftLine : (cmdHistory[histIdx] || '');
       } else if (e.key === 'l' && e.ctrlKey) {
         e.preventDefault();
         output.innerHTML = '';
+      } else if (e.key === 'u' && e.ctrlKey) {
+        e.preventDefault();
+        var pos = input.selectionStart || 0;
+        input.value = input.value.slice(pos);
+        input.setSelectionRange(0, 0);
+      } else if (e.key === 'k' && e.ctrlKey) {
+        e.preventDefault();
+        var posK = input.selectionStart || 0;
+        input.value = input.value.slice(0, posK);
+      } else if (e.key === 'a' && e.ctrlKey) {
+        e.preventDefault();
+        input.setSelectionRange(0, 0);
+      } else if (e.key === 'e' && e.ctrlKey) {
+        e.preventDefault();
+        var end = input.value.length;
+        input.setSelectionRange(end, end);
       } else if (e.key === 'c' && e.ctrlKey) {
         e.preventDefault();
-        printHtml(
-          '<span class="text-[#4ADE80] font-semibold">aromal@syncify</span><span class="text-[#A1A1AA]">:</span><span class="text-[#60A5FA] font-semibold">' +
+        outHtml(
+          '<span class="text-[var(--tty-green)] font-semibold">aromal@syncify</span><span class="text-[var(--tty-muted)]">:</span><span class="text-[var(--tty-blue)] font-semibold">' +
           escapeHtml(formatCwd()) +
-          '</span><span class="text-[#E4E4E7]">$ </span>' +
+          '</span><span class="text-[var(--tty-ink)]">$ </span>' +
           escapeHtml(input.value) +
           '^C'
         );
         input.value = '';
+        histIdx = -1;
       } else if (e.key === 'd' && e.ctrlKey && !input.value) {
         e.preventDefault();
         setOpen(false);
       } else if (e.key === 'Tab') {
         e.preventDefault();
         var val = input.value;
-        var tokens = val.split(/\s+/);
-        if (tokens.length <= 1 && val.indexOf(' ') === -1) {
-          var match = Object.keys(builtins).filter(function (c) { return c.indexOf(tokens[0]) === 0; });
-          if (match.length === 1) input.value = match[0] + ' ';
-        } else {
-          var last = tokens[tokens.length - 1] || '';
-          var slashIdx = last.lastIndexOf('/');
-          var dirPart = slashIdx >= 0 ? last.slice(0, slashIdx + 1) : '';
-          var basePart = slashIdx >= 0 ? last.slice(slashIdx + 1) : last;
-          var dirRes = resolvePath(dirPart || '.');
-          if (dirRes && dirRes.node.type === 'dir') {
-            var matches = Object.keys(dirRes.node.entries).filter(function (n) { return n.indexOf(basePart) === 0; });
-            if (matches.length === 1) {
-              var picked = matches[0] + (dirRes.node.entries[matches[0]].type === 'dir' ? '/' : '');
-              tokens[tokens.length - 1] = dirPart + picked;
+        var trailingSpace = /\s$/.test(val);
+        var tokens = val.trimStart() ? val.trimStart().split(/\s+/) : [''];
+        if (trailingSpace) tokens.push('');
+
+        if (tokens.length <= 1) {
+          completeWords(Object.keys(builtins), tokens, tokens[0].toLowerCase());
+          return;
+        }
+
+        var headCmd = tokens[0].toLowerCase();
+        var last = tokens[tokens.length - 1] || '';
+
+        if (tokens.length === 2) {
+          if (headCmd === 'help' || headCmd === 'man' || headCmd === 'which') {
+            completeWords(Object.keys(builtins), tokens, last.toLowerCase());
+            return;
+          }
+          if (headCmd === 'open') {
+            completeWords(Object.keys(seed.links || {}), tokens, last.toLowerCase());
+            return;
+          }
+          if (headCmd === 'copy') {
+            completeWords(Object.keys(seed.copyTargets || {}).concat(['pwd']), tokens, last.toLowerCase());
+            return;
+          }
+          if (headCmd === 'theme') {
+            completeWords(['dark', 'light', 'toggle'], tokens, last.toLowerCase());
+            return;
+          }
+          if (headCmd === 'projects') {
+            completeWords(['all', 'public', 'private', 'featured', 'systems', 'ai', 'tools', 'iot', 'edtech'], tokens, last.toLowerCase());
+            return;
+          }
+          if (headCmd === 'skills') {
+            completeWords(['languages', 'backend', 'ai', 'hardware'], tokens, last.toLowerCase());
+            return;
+          }
+        }
+
+        var slashIdx = last.lastIndexOf('/');
+        var dirPart = slashIdx >= 0 ? last.slice(0, slashIdx + 1) : '';
+        var basePart = slashIdx >= 0 ? last.slice(slashIdx + 1) : last;
+        var dirRes = resolvePath(dirPart || '.');
+        if (dirRes && dirRes.node.type === 'dir') {
+          var matches = Object.keys(dirRes.node.entries).filter(function (n) { return n.indexOf(basePart) === 0; }).sort();
+          if (matches.length === 1) {
+            var picked = matches[0] + (dirRes.node.entries[matches[0]].type === 'dir' ? '/' : '');
+            tokens[tokens.length - 1] = dirPart + picked;
+            input.value = tokens.join(' ');
+          } else if (matches.length > 1) {
+            var lcpPath = longestCommonPrefix(matches);
+            if (lcpPath.length > basePart.length) {
+              tokens[tokens.length - 1] = dirPart + lcpPath;
               input.value = tokens.join(' ');
-            } else if (matches.length > 1) {
-              printText(matches.join('   '), 'text-[#A1A1AA]');
             }
+            outText(matches.join('   '), 'text-[var(--tty-muted)]');
           }
         }
       }
