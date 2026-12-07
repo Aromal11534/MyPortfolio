@@ -226,6 +226,7 @@ const fsSeed = {
         `STACK     ${p.stack.join(', ')}`,
         ``,
         p.description,
+        ...('details' in p && p.details ? ['', p.details] : []),
         ...('highlights' in p && p.highlights ? ['', 'HIGHLIGHTS:', ...p.highlights.map((h) => `  * ${h}`)] : []),
       ].join('\n'),
     })),

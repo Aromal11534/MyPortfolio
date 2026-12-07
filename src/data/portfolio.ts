@@ -113,6 +113,8 @@ export const portfolioContent = {
       category: "AI Tooling",
       description:
         "Open-source AI coding developer agent with Malayalam and Manglish prompt support. Code in English. Prompt in Manglish. Think in Malayalam.",
+      details:
+        "Built to eliminate cognitive translation overhead for regional engineers and students—letting developers reason naturally in Malayalam or Manglish while the CLI agent scaffolds, inspects, and debugs production codebases in English. Powered by an open-source TypeScript core, containerized Docker tooling, and a companion FastAPI cloud console.",
       stack: ["AI Agent", "CLI", "NLP", "Open Source"],
       highlights: [
         "Malayalam & Manglish natural-language coding prompt support",
