@@ -362,6 +362,15 @@
   .repo-ticker-card {
     width: calc((100% - (var(--repo-cols) - 1) * 20px) / var(--repo-cols));
   }
+
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
 }
 
 [x-cloak] {

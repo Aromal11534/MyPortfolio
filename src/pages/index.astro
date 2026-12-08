@@ -29,18 +29,18 @@ const heroDomains = [
         class="absolute inset-0 w-full h-full pointer-events-none z-0"
         aria-hidden="true"
       ></canvas>
-      <div class="relative z-10 w-full max-w-6xl mx-auto px-4 sm:px-6 pt-20 pb-10 sm:pt-24 sm:pb-12 lg:pt-28 lg:pb-16">
-        <div class="grid lg:grid-cols-12 gap-8 lg:gap-12 lg:items-stretch">
+      <div class="relative z-10 w-full max-w-6xl mx-auto px-5 sm:px-6 pt-24 pb-14 lg:pt-28 lg:pb-16">
+        <div class="grid lg:grid-cols-12 gap-10 lg:gap-12 lg:items-stretch">
           <!-- Left: Editorial Dot-Matrix Identity -->
-          <div class="lg:col-span-7 space-y-5 sm:space-y-6 min-w-0">
-            <div class="space-y-3">
+          <div class="lg:col-span-7 space-y-6 min-w-0">
+            <div class="space-y-3.5 sm:space-y-3">
               <h1 class="font-dot text-[2.35rem] min-[380px]:text-5xl sm:text-6xl lg:text-[4.25rem] font-bold uppercase tracking-tight leading-[0.98] text-ink">
                 S. AROMAL
-                <span class="block font-display text-lg sm:text-2xl lg:text-[1.75rem] font-semibold tracking-tight normal-case text-body mt-3 sm:mt-3.5 leading-[1.28] max-w-xl">
+                <span class="block font-display text-lg sm:text-2xl lg:text-[1.75rem] font-semibold tracking-tight normal-case text-body mt-3.5 leading-[1.32] max-w-xl">
                   Architecting Distributed Systems, Microservices, AI Agents &amp; Developer Tools.
                 </span>
               </h1>
-              <p class="font-mono text-xs sm:text-sm uppercase tracking-wider text-muted">
+              <p class="font-mono text-xs sm:text-sm uppercase tracking-wider text-muted pt-0.5">
                 Software Developer &amp; Co-Founder · Syncify Edutech Solutions
               </p>
             </div>
@@ -49,12 +49,12 @@ const heroDomains = [
               {profile.summary}
             </p>
 
-            <div class="flex flex-wrap items-center gap-2.5 sm:gap-3 pt-1">
-              <a href="#work" class="btn-nothing-light px-4 sm:px-6 py-3">
+            <div class="flex flex-col min-[420px]:flex-row flex-wrap items-stretch min-[420px]:items-center gap-3 pt-1">
+              <a href="#work" class="btn-nothing-light px-5 sm:px-6 py-3">
                 <span>PROJECTS</span>
                 <span>↓</span>
               </a>
-              <a href="/case-study" class="btn-nothing-outline px-4 sm:px-6 py-3">
+              <a href="/case-study" class="btn-nothing-outline px-5 sm:px-6 py-3">
                 <span>SYNCIFY CASE STUDY</span>
                 <span>→</span>
               </a>
@@ -65,7 +65,7 @@ const heroDomains = [
               {metrics.map((m, i) => (
                 <div
                   class:list={[
-                    'px-3.5 py-3.5 sm:px-5 sm:py-4 border-dotted border-dotted-theme',
+                    'px-4 py-4 sm:px-5 border-dotted border-dotted-theme',
                     i % 2 === 0 && 'border-r',
                     i < 2 && 'border-b sm:border-b-0',
                     i === 1 && 'sm:border-r',
@@ -82,10 +82,10 @@ const heroDomains = [
           <div class="lg:col-span-5 flex justify-center lg:block lg:relative">
             <div
               x-data={`{ tab: 0, domains: ${JSON.stringify(heroDomains)} }`}
-              class="nothing-card-elevated dot-matrix-dark w-full max-w-[360px] lg:absolute lg:inset-y-0 lg:right-0 p-4 sm:p-5 flex flex-col justify-between gap-3.5"
+              class="nothing-card-elevated dot-matrix-dark w-full max-w-[360px] lg:absolute lg:inset-y-0 lg:right-0 p-5 flex flex-col justify-between gap-4 sm:gap-3.5"
             >
               <!-- Large Profile Portrait -->
-              <div class="lg:flex-1 lg:min-h-0 flex flex-col gap-2">
+              <div class="lg:flex-1 lg:min-h-0 flex flex-col gap-2.5 sm:gap-2">
                 <div class="relative w-full h-64 sm:h-72 lg:h-auto lg:flex-1 lg:min-h-0 rounded-[3px] overflow-hidden border border-card-theme bg-inset">
                   <img
                     src={profile.avatar}
@@ -102,7 +102,7 @@ const heroDomains = [
                 </div>
               </div>
 
-              <div class="grid grid-cols-4 gap-1.5 shrink-0">
+              <div class="grid grid-cols-4 gap-2 sm:gap-1.5 shrink-0">
                 {heroDomains.map((d, i) => (
                   <button
                     type="button"
@@ -119,10 +119,10 @@ const heroDomains = [
                 ))}
               </div>
 
-              <div class="rounded-[3px] bg-inset border border-dotted border-inset-theme p-3 space-y-1 shrink-0">
+              <div class="rounded-[3px] bg-inset border border-dotted border-inset-theme p-3.5 sm:p-3 space-y-1.5 sm:space-y-1 shrink-0">
                 <p class="font-dot text-sm text-ink tracking-wide" x-text="domains[tab].name">{heroDomains[0].name}</p>
-                <p class="font-mono text-[10px] text-body leading-snug lg:truncate" x-text="domains[tab].spec">{heroDomains[0].spec}</p>
-                <p class="text-[11px] text-subtle leading-snug min-h-[2.4em]" x-text="domains[tab].note">{heroDomains[0].note}</p>
+                <p class="font-mono text-[10px] text-body leading-relaxed sm:leading-snug lg:truncate" x-text="domains[tab].spec">{heroDomains[0].spec}</p>
+                <p class="text-[11px] text-subtle leading-relaxed sm:leading-snug min-h-[2.4em]" x-text="domains[tab].note">{heroDomains[0].note}</p>
               </div>
             </div>
           </div>
@@ -131,9 +131,9 @@ const heroDomains = [
     </section>
 
     <!-- ════════════════════ 01 // FEATURED SYSTEMS ════════════════════ -->
-    <section id="work" class="py-14 sm:py-20 px-4 sm:px-6 bg-page">
+    <section id="work" class="py-16 sm:py-20 px-5 sm:px-6 bg-page">
       <div class="max-w-6xl mx-auto">
-        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 mb-8 sm:mb-10 border-b border-dotted border-dotted-theme">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 mb-9 sm:mb-10 border-b border-dotted border-dotted-theme">
           <div>
             <p class="font-mono text-[11px] uppercase tracking-widest text-subtle mb-2">
               [01] PRODUCTION SYSTEMS
@@ -147,16 +147,16 @@ const heroDomains = [
           </a>
         </div>
 
-        <div class="space-y-6">
+        <div class="space-y-8 sm:space-y-6">
           <!-- KiduCode AI Agent Card -->
-          <article class="nothing-card-elevated p-5 sm:p-8 lg:p-10">
-            <div class="grid lg:grid-cols-12 gap-6 sm:gap-8 lg:items-stretch">
+          <article class="nothing-card-elevated p-6 sm:p-8 lg:p-10">
+            <div class="grid lg:grid-cols-12 gap-7 sm:gap-8 lg:items-stretch">
               <div class="lg:col-span-7 flex flex-col justify-between gap-6 min-w-0">
                 <div class="space-y-5">
-                  <div class="flex flex-wrap items-center gap-2 font-mono text-[10px] uppercase tracking-widest">
-                    <span class="px-2.5 py-1 rounded-[3px] bg-[var(--ink)] text-[var(--bg-page)] font-semibold">OPEN-SOURCE AI AGENT</span>
-                    <span class="px-2.5 py-1 rounded-[3px] border border-inset-theme text-body">{kiducode.year}</span>
-                    <span class="px-2.5 py-1 rounded-[3px] border border-inset-theme text-muted">{kiducode.category}</span>
+                  <div class="flex flex-wrap items-center gap-2 font-mono text-[9.5px] sm:text-[10px] uppercase tracking-wider sm:tracking-widest">
+                    <span class="px-2 sm:px-2.5 py-1 rounded-[3px] bg-[var(--ink)] text-[var(--bg-page)] font-semibold">OPEN-SOURCE AI AGENT</span>
+                    <span class="px-2 sm:px-2.5 py-1 rounded-[3px] border border-inset-theme text-body">{kiducode.year}</span>
+                    <span class="px-2 sm:px-2.5 py-1 rounded-[3px] border border-inset-theme text-muted">{kiducode.category}</span>
                   </div>
 
                   <div class="flex items-center gap-3.5">
@@ -169,7 +169,7 @@ const heroDomains = [
                     </div>
                   </div>
 
-                  <div class="space-y-3">
+                  <div class="space-y-3.5">
                     <p class="text-sm sm:text-base text-body leading-relaxed">
                       {kiducode.description}
                     </p>
@@ -179,17 +179,17 @@ const heroDomains = [
                   </div>
                 </div>
 
-                <div class="space-y-4">
+                <div class="space-y-4 pt-1">
                   <p class="font-mono text-xs text-subtle">
                     STACK // {kiducode.stack.join(' · ')}
                   </p>
 
-                  <div class="flex flex-wrap items-center gap-2.5 sm:gap-3">
+                  <div class="flex flex-col min-[420px]:flex-row flex-wrap items-stretch min-[420px]:items-center gap-2.5 sm:gap-3">
                     <a
                       href={kiducode.links.live}
                       target="_blank"
                       rel="noopener noreferrer"
-                      class="btn-nothing-light px-4 sm:px-5 py-2.5"
+                      class="btn-nothing-light px-5 py-2.5"
                     >
                       <span>VISIT KIDUCODE.COM</span>
                       <span>↗</span>
@@ -198,7 +198,7 @@ const heroDomains = [
                       href={kiducode.links.github}
                       target="_blank"
                       rel="noopener noreferrer"
-                      class="btn-nothing-outline px-4 sm:px-5 py-2.5"
+                      class="btn-nothing-outline px-5 py-2.5"
                     >
                       <span>GITHUB REPO</span>
                       <span>↗</span>
@@ -208,7 +208,7 @@ const heroDomains = [
               </div>
 
               <!-- CLI Preview & Highlights Box -->
-              <div class="lg:col-span-5 rounded-[3px] bg-inset border border-dotted border-inset-theme p-4 sm:p-6 space-y-4 min-w-0">
+              <div class="lg:col-span-5 rounded-[3px] bg-inset border border-dotted border-inset-theme p-5 sm:p-6 space-y-4 min-w-0">
                 <div class="border-b border-dotted border-dotted-theme pb-3 font-mono text-[11px] uppercase tracking-widest text-muted">
                   <span>CLI PREVIEW</span>
                 </div>
@@ -220,7 +220,7 @@ const heroDomains = [
                     loading="lazy"
                   />
                 </div>
-                <ul class="space-y-2 text-xs text-muted leading-relaxed">
+                <ul class="space-y-2.5 text-xs text-muted leading-relaxed">
                   {kiducode.highlights?.map((item) => (
                     <li>• {item}</li>
                   ))}
@@ -230,12 +230,12 @@ const heroDomains = [
           </article>
 
           <!-- Flagship Syncify Hardware Card -->
-          <article class="nothing-card-elevated p-5 sm:p-8 lg:p-10">
-            <div class="grid lg:grid-cols-12 gap-6 sm:gap-8 items-start">
+          <article class="nothing-card-elevated p-6 sm:p-8 lg:p-10">
+            <div class="grid lg:grid-cols-12 gap-7 sm:gap-8 items-start">
               <div class="lg:col-span-7 space-y-5 min-w-0">
-                <div class="flex flex-wrap items-center gap-2 font-mono text-[10px] uppercase tracking-widest">
-                  <span class="px-2.5 py-1 rounded-[3px] bg-[var(--ink)] text-[var(--bg-page)] font-semibold">FLAGSHIP PLATFORM</span>
-                  <span class="px-2.5 py-1 rounded-[3px] border border-inset-theme text-body">{flagship.year}</span>
+                <div class="flex flex-wrap items-center gap-2 font-mono text-[9.5px] sm:text-[10px] uppercase tracking-wider sm:tracking-widest">
+                  <span class="px-2 sm:px-2.5 py-1 rounded-[3px] bg-[var(--ink)] text-[var(--bg-page)] font-semibold">FLAGSHIP PLATFORM</span>
+                  <span class="px-2 sm:px-2.5 py-1 rounded-[3px] border border-inset-theme text-body">{flagship.year}</span>
                 </div>
 
                 <div class="flex items-center gap-3.5">
@@ -256,17 +256,17 @@ const heroDomains = [
                   STACK // {flagship.stack.join(' · ')}
                 </p>
 
-                <div class="flex flex-wrap items-center gap-2.5 sm:gap-3 pt-2">
+                <div class="flex flex-col min-[420px]:flex-row flex-wrap items-stretch min-[420px]:items-center gap-2.5 sm:gap-3 pt-2">
                   <a
                     href={flagship.links.live}
                     target="_blank"
                     rel="noopener noreferrer"
-                    class="btn-nothing-light px-4 sm:px-5 py-2.5"
+                    class="btn-nothing-light px-5 py-2.5"
                   >
                     <span>VISIT SYNCIFY.IN</span>
                     <span>↗</span>
                   </a>
-                  <a href="/case-study" class="btn-nothing-outline px-4 sm:px-5 py-2.5">
+                  <a href="/case-study" class="btn-nothing-outline px-5 py-2.5">
                     <span>ARCHITECTURE CASE STUDY</span>
                     <span>→</span>
                   </a>
@@ -274,25 +274,25 @@ const heroDomains = [
               </div>
 
               <!-- Spec Counters Box -->
-              <div class="lg:col-span-5 rounded-[3px] bg-inset border border-dotted border-inset-theme p-4 sm:p-6 space-y-4 min-w-0">
+              <div class="lg:col-span-5 rounded-[3px] bg-inset border border-dotted border-inset-theme p-5 sm:p-6 space-y-4 min-w-0">
                 <div class="border-b border-dotted border-dotted-theme pb-3 font-mono text-[11px] uppercase tracking-widest text-muted">
                   <span>BENCHMARKS</span>
                 </div>
-                <div class="grid grid-cols-3 gap-2 sm:gap-3 border-b border-dotted border-dotted-theme pb-4">
+                <div class="grid grid-cols-3 gap-2.5 sm:gap-3 border-b border-dotted border-dotted-theme pb-4">
                   <div class="min-w-0">
-                    <p class="font-dot text-lg min-[380px]:text-xl sm:text-2xl text-ink">−40%</p>
+                    <p class="font-dot text-lg min-[400px]:text-xl sm:text-2xl text-ink">−40%</p>
                     <p class="font-mono text-[10px] text-subtle mt-0.5">LATENCY</p>
                   </div>
                   <div class="min-w-0">
-                    <p class="font-dot text-lg min-[380px]:text-xl sm:text-2xl text-ink">99.9%</p>
+                    <p class="font-dot text-lg min-[400px]:text-xl sm:text-2xl text-ink">99.9%</p>
                     <p class="font-mono text-[10px] text-subtle mt-0.5">UPTIME</p>
                   </div>
                   <div class="min-w-0">
-                    <p class="font-dot text-lg min-[380px]:text-xl sm:text-2xl text-ink">RBAC</p>
+                    <p class="font-dot text-lg min-[400px]:text-xl sm:text-2xl text-ink">RBAC</p>
                     <p class="font-mono text-[10px] text-subtle mt-0.5">SCOPED</p>
                   </div>
                 </div>
-                <ul class="space-y-2 text-xs text-muted leading-relaxed">
+                <ul class="space-y-2.5 text-xs text-muted leading-relaxed">
                   {flagship.highlights?.map((item) => (
                     <li>• {item}</li>
                   ))}
@@ -468,7 +468,7 @@ const heroDomains = [
               }
             }"
             @resize.window="updateCols()"
-            class="pt-4 sm:pt-6 space-y-5 sm:space-y-6"
+            class="pt-4 sm:pt-6 space-y-6"
           >
             <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-dotted border-dotted-theme">
               <div>
@@ -480,7 +480,7 @@ const heroDomains = [
                 </h3>
               </div>
 
-              <div class="flex flex-wrap gap-1.5 sm:gap-2">
+              <div class="flex sm:flex-wrap gap-2 overflow-x-auto no-scrollbar pb-1 sm:pb-0">
                 {[
                   { label: `ALL (${githubProjects.length})`, value: 'all' },
                   { label: `PUBLIC (${publicRepoCount})`, value: 'Public' },
@@ -495,7 +495,7 @@ const heroDomains = [
                     type="button"
                     @click={`setFilter(${JSON.stringify(f.value)})`}
                     :class={`repoFilter === ${JSON.stringify(f.value)} ? 'btn-nothing-light' : 'btn-nothing-outline'`}
-                    class="px-2.5 sm:px-3 py-1.5 text-[10px] cursor-pointer"
+                    class="shrink-0 px-3 py-1.5 text-[10px] cursor-pointer"
                   >
                     {f.label}
                   </button>
@@ -511,7 +511,7 @@ const heroDomains = [
               :class="showAllRepos ? '' : 'overflow-hidden'"
             >
               <div
-                :class="showAllRepos ? 'grid md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5' : 'repo-ticker-track w-full flex gap-5'"
+                :class="showAllRepos ? 'grid md:grid-cols-2 lg:grid-cols-3 gap-5' : 'repo-ticker-track w-full flex gap-5'"
                 :style="!showAllRepos ? `--repo-offset: ${tickerOffset}; transform: translateX(calc(var(--repo-offset) * -1 * ((100% + 20px) / var(--repo-cols)))); transition: ${tickerAnimate ? 'transform 0.65s cubic-bezier(0.22, 1, 0.36, 1)' : 'none'};` : ''"
               >
                 <template
@@ -567,20 +567,20 @@ const heroDomains = [
               </div>
             </div>
 
-            <div x-show="filteredCount() > cols" class="flex flex-wrap items-center justify-center gap-2.5 pt-1">
+            <div x-show="filteredCount() > cols" class="flex items-center justify-between sm:justify-center gap-3 pt-1">
               <button
                 type="button"
                 x-show="!showAllRepos"
                 @click="prevRepo()"
                 aria-label="Previous repository"
-                class="btn-nothing-outline px-3 py-1.5 text-[11px] cursor-pointer"
+                class="btn-nothing-outline px-3.5 py-2 sm:py-1.5 text-[11px] cursor-pointer"
               >
                 ←
               </button>
               <button
                 type="button"
                 @click="toggleShowAll()"
-                class="btn-nothing-outline px-4 py-1.5 text-[11px] cursor-pointer"
+                class="btn-nothing-outline px-4 py-2 sm:py-1.5 text-[11px] cursor-pointer"
               >
                 <span x-show="!showAllRepos" x-text="`SHOW MORE (${displayIndex()}/${filteredCount()}) ↓`"></span>
                 <span x-show="showAllRepos" x-cloak>SHOW LESS ↑</span>
@@ -590,7 +590,7 @@ const heroDomains = [
                 x-show="!showAllRepos"
                 @click="nextRepo(true)"
                 aria-label="Next repository"
-                class="btn-nothing-outline px-3 py-1.5 text-[11px] cursor-pointer"
+                class="btn-nothing-outline px-3.5 py-2 sm:py-1.5 text-[11px] cursor-pointer"
               >
                 →
               </button>
@@ -601,9 +601,9 @@ const heroDomains = [
     </section>
 
     <!-- ════════════════════ 02 // CAPABILITIES ════════════════════ -->
-    <section id="capabilities" class="py-14 sm:py-20 px-4 sm:px-6 bg-band border-y border-dotted border-dotted-theme">
+    <section id="capabilities" class="py-16 sm:py-20 px-5 sm:px-6 bg-band border-y border-dotted border-dotted-theme">
       <div class="max-w-6xl mx-auto">
-        <div class="mb-8 sm:mb-12">
+        <div class="mb-9 sm:mb-12">
           <p class="font-mono text-[11px] uppercase tracking-widest text-subtle mb-2">
             [02] TECHNICAL DOMAINS
           </p>
@@ -612,15 +612,15 @@ const heroDomains = [
           </h2>
         </div>
 
-        <div class="grid md:grid-cols-2 gap-5 sm:gap-6">
+        <div class="grid md:grid-cols-2 gap-6">
           {capabilities.map((cap) => (
-            <div class="nothing-card p-5 sm:p-7 flex flex-col justify-between">
+            <div class="nothing-card p-6 sm:p-7 flex flex-col justify-between">
               <div>
                 <div class="flex items-center justify-between mb-4">
                   <span class="font-dot text-2xl font-bold text-ink">{cap.id}</span>
                   <span class="font-mono text-[10px] uppercase tracking-widest text-dim">MODULE</span>
                 </div>
-                <h3 class="font-display text-xl font-bold text-ink mb-2">{cap.title}</h3>
+                <h3 class="font-display text-xl font-bold text-ink mb-2.5">{cap.title}</h3>
                 <p class="text-sm text-muted leading-relaxed mb-6">{cap.description}</p>
               </div>
               <div class="flex flex-wrap gap-2 pt-4 border-t border-dotted border-dotted-theme">
@@ -637,9 +637,9 @@ const heroDomains = [
     </section>
 
     <!-- ════════════════════ 03 // EXPERIENCE ════════════════════ -->
-    <section id="experience" class="py-14 sm:py-20 px-4 sm:px-6 bg-page">
+    <section id="experience" class="py-16 sm:py-20 px-5 sm:px-6 bg-page">
       <div class="max-w-6xl mx-auto">
-        <div class="mb-8 sm:mb-10">
+        <div class="mb-9 sm:mb-10">
           <p class="font-mono text-[11px] uppercase tracking-widest text-subtle mb-2">
             [03] ROADMAP
           </p>
@@ -650,8 +650,8 @@ const heroDomains = [
 
         <div class="divide-y divide-dotted divide-[var(--border-dotted)] border-y border-dotted border-dotted-theme">
           {experience.map((exp) => (
-            <div class="py-6 sm:py-8 grid md:grid-cols-12 gap-4 md:gap-8">
-              <div class="md:col-span-4 space-y-1.5">
+            <div class="py-7 sm:py-8 grid md:grid-cols-12 gap-4 md:gap-8">
+              <div class="md:col-span-4 space-y-2">
                 <p class="font-mono text-xs font-semibold text-ink">{exp.period}</p>
                 <p class="font-display text-base font-bold text-body">{exp.organization}</p>
                 <span class="inline-block font-mono text-[10px] uppercase tracking-wider px-2.5 py-0.5 rounded-[3px] bg-chip border border-card-theme text-muted">
@@ -661,7 +661,7 @@ const heroDomains = [
               <div class="md:col-span-8 space-y-3">
                 <h3 class="font-display text-xl sm:text-2xl font-bold text-ink">{exp.role}</h3>
                 <p class="text-sm text-muted leading-relaxed">{exp.description}</p>
-                <p class="font-mono text-xs text-dim">{exp.tags.join(' · ')}</p>
+                <p class="font-mono text-xs text-dim pt-0.5">{exp.tags.join(' · ')}</p>
               </div>
             </div>
           ))}
@@ -670,9 +670,9 @@ const heroDomains = [
     </section>
 
     <!-- ════════════════════ 04 // EDUCATION & CREDENTIALS ════════════════════ -->
-    <section id="education" class="py-14 sm:py-20 px-4 sm:px-6 bg-band border-t border-dotted border-dotted-theme">
+    <section id="education" class="py-16 sm:py-20 px-5 sm:px-6 bg-band border-t border-dotted border-dotted-theme">
       <div class="max-w-6xl mx-auto">
-        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 mb-8 sm:mb-10 border-b border-dotted border-dotted-theme">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 mb-9 sm:mb-10 border-b border-dotted border-dotted-theme">
           <div>
             <p class="font-mono text-[11px] uppercase tracking-widest text-subtle mb-2">
               [04] ACADEMIC &amp; VERIFIED
@@ -691,14 +691,14 @@ const heroDomains = [
           </a>
         </div>
 
-        <div class="grid md:grid-cols-2 gap-5 sm:gap-6 mb-10 sm:mb-12">
+        <div class="grid md:grid-cols-2 gap-6 mb-10 sm:mb-12">
           {education.map((edu) => (
-            <div class="nothing-card p-5 sm:p-7">
+            <div class="nothing-card p-6 sm:p-7">
               <p class="font-mono text-xs font-semibold text-muted mb-2">{edu.period}</p>
-              <h3 class="font-display text-xl font-bold text-ink mb-1">{edu.degree}</h3>
+              <h3 class="font-display text-xl font-bold text-ink mb-1.5">{edu.degree}</h3>
               <p class="text-sm font-medium text-body mb-3">{edu.institution}</p>
               <p class="text-sm text-muted leading-relaxed mb-4">{edu.description}</p>
-              <p class="font-mono text-xs text-dim pt-3 border-t border-dotted border-dotted-theme">
+              <p class="font-mono text-xs text-dim pt-3.5 border-t border-dotted border-dotted-theme">
                 {edu.projects.join(' · ')}
               </p>
             </div>
@@ -710,7 +710,7 @@ const heroDomains = [
           <span>{certificates.length} FILES</span>
         </div>
 
-        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
           {certificates.map((cert) => (
             <a
               href={cert.file}
@@ -736,8 +736,8 @@ const heroDomains = [
     </section>
 
     <!-- ════════════════════ 05 // FIELD NOTES & CONTACT TERMINAL ════════════════════ -->
-    <section class="py-14 sm:py-20 px-4 sm:px-6 bg-page border-t border-dotted border-dotted-theme">
-      <div class="max-w-6xl mx-auto space-y-12 sm:space-y-14">
+    <section class="py-16 sm:py-20 px-5 sm:px-6 bg-page border-t border-dotted border-dotted-theme">
+      <div class="max-w-6xl mx-auto space-y-14">
         <div>
           <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
             <div>
@@ -749,9 +749,9 @@ const heroDomains = [
             </a>
           </div>
 
-          <div class="grid md:grid-cols-3 gap-4 sm:gap-5">
+          <div class="grid md:grid-cols-3 gap-5">
             {blogArticles.slice(0, 3).map((post) => (
-              <a href={`/blog/${post.slug}`} class="nothing-card p-5 sm:p-6 flex flex-col justify-between group">
+              <a href={`/blog/${post.slug}`} class="nothing-card p-6 flex flex-col justify-between group">
                 <div>
                   <div class="flex items-center justify-between font-mono text-[10px] uppercase tracking-wider text-dim mb-3">
                     <span>{post.tag}</span>
@@ -768,13 +768,13 @@ const heroDomains = [
           </div>
         </div>
 
-        <div id="contact" class="nothing-card-elevated dot-matrix-dark p-5 sm:p-8 lg:p-10 grid md:grid-cols-12 gap-6 sm:gap-8">
+        <div id="contact" class="nothing-card-elevated dot-matrix-dark p-6 sm:p-8 lg:p-10 grid md:grid-cols-12 gap-8">
           <div class="md:col-span-5 flex flex-col justify-between">
             <div>
               <h2 class="font-dot text-3xl sm:text-4xl font-bold uppercase text-ink mb-4">
                 LET'S BUILD.
               </h2>
-              <p class="text-sm text-muted leading-relaxed mb-6 sm:mb-8">
+              <p class="text-sm text-muted leading-relaxed mb-7 sm:mb-8">
                 Available for Syncify Edutech inquiries, distributed systems design, AI agents, microservices, and developer tooling collaborations.
               </p>
             </div>
@@ -791,7 +791,7 @@ const heroDomains = [
           </div>
 
           <div class="md:col-span-7">
-            <form id="contact-form" data-email={contact.email} class="space-y-3.5">
+            <form id="contact-form" data-email={contact.email} class="space-y-4">
               <div class="grid sm:grid-cols-2 gap-3.5">
                 <input
                   type="text"

@@ -13,9 +13,9 @@ const privateCount = githubProjects.filter((r) => r.visibility === 'Private').le
 <Layout title="PROJECTS // S. AROMAL" xData="{ filter: 'all' }">
   <Header activePath="/projects" />
 
-  <main class="pt-20 sm:pt-24 pb-12 sm:pb-14 px-4 sm:px-6 bg-page flex-1">
-    <div class="max-w-6xl mx-auto space-y-8 sm:space-y-10">
-      <section class="pb-6 sm:pb-8 border-b border-dotted border-dotted-theme flex flex-col lg:flex-row lg:items-end justify-between gap-5 sm:gap-6">
+  <main class="pt-24 pb-14 px-5 sm:px-6 bg-page flex-1">
+    <div class="max-w-6xl mx-auto space-y-9 sm:space-y-10">
+      <section class="pb-7 sm:pb-8 border-b border-dotted border-dotted-theme flex flex-col lg:flex-row lg:items-end justify-between gap-6">
         <div>
           <p class="font-mono text-[11px] uppercase tracking-widest text-subtle mb-2">
             [01] GITHUB INDEX // {publicCount} PUBLIC · {privateCount} PRIVATE
@@ -23,12 +23,12 @@ const privateCount = githubProjects.filter((r) => r.visibility === 'Private').le
           <h1 class="font-dot text-[2rem] sm:text-5xl font-bold uppercase text-ink mb-3">
             ALL PROJECTS
           </h1>
-          <p class="text-sm sm:text-base text-muted max-w-2xl">
+          <p class="text-sm sm:text-base text-muted max-w-2xl leading-relaxed">
             Curated index of engineering repositories across distributed systems, AI agents, developer tools, and IoT — including high-level summaries for private Syncify &amp; KiduCode repositories.
           </p>
         </div>
 
-        <div class="flex flex-wrap gap-1.5 sm:gap-2">
+        <div class="flex sm:flex-wrap gap-2 overflow-x-auto no-scrollbar pb-1 sm:pb-0">
           {[
             { label: `ALL (${githubProjects.length})`, value: 'all' },
             { label: `PUBLIC (${publicCount})`, value: 'Public' },
@@ -43,7 +43,7 @@ const privateCount = githubProjects.filter((r) => r.visibility === 'Private').le
               type="button"
               @click={`filter = ${JSON.stringify(f.value)}`}
               :class={`filter === ${JSON.stringify(f.value)} ? 'btn-nothing-light' : 'btn-nothing-outline'`}
-              class="px-3 sm:px-3.5 py-2 text-[10px] cursor-pointer"
+              class="shrink-0 px-3.5 py-2 text-[10px] cursor-pointer"
             >
               {f.label}
             </button>
@@ -52,16 +52,16 @@ const privateCount = githubProjects.filter((r) => r.visibility === 'Private').le
       </section>
 
       <!-- Flagship Case Study Banner -->
-      <section x-show="filter === 'all' || filter === 'Web & EdTech' || filter === 'Systems & Microservices'" class="nothing-card-elevated p-5 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-5 sm:gap-6">
-        <div class="space-y-2 max-w-2xl">
+      <section x-show="filter === 'all' || filter === 'Web & EdTech' || filter === 'Systems & Microservices'" class="nothing-card-elevated p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div class="space-y-2.5 max-w-2xl">
           <div class="flex items-center gap-2 font-mono text-[10px] uppercase tracking-widest text-muted">
             <span class="led-dot" aria-hidden="true"></span>
             <span>FLAGSHIP PLATFORM // {flagship.year}</span>
           </div>
           <h2 class="font-display text-xl sm:text-2xl font-bold text-ink">{flagship.title}</h2>
-          <p class="text-sm text-muted">{flagship.description}</p>
+          <p class="text-sm text-muted leading-relaxed">{flagship.description}</p>
         </div>
-        <div class="flex flex-wrap gap-2.5 sm:gap-3 shrink-0">
+        <div class="flex flex-wrap gap-3 shrink-0">
           <a href={flagship.links.live} target="_blank" rel="noopener noreferrer" class="btn-nothing-outline px-4 py-2 text-[11px]">
             SYNCIFY.IN ↗
           </a>
@@ -72,11 +72,11 @@ const privateCount = githubProjects.filter((r) => r.visibility === 'Private').le
       </section>
 
       <!-- Full GitHub Repositories Grid -->
-      <section class="grid md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+      <section class="grid md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
         {githubProjects.map((repo) => (
           <article
             x-show={`filter === 'all' || filter === ${JSON.stringify(repo.visibility)} || filter === ${JSON.stringify(repo.category)}`}
-            class="nothing-card p-5 sm:p-6 flex flex-col justify-between min-w-0"
+            class="nothing-card p-6 flex flex-col justify-between min-w-0"
           >
             <div>
               <div class="flex items-center justify-between gap-2 pb-3 mb-4 border-b border-dotted border-dotted-theme font-mono text-[10px] uppercase tracking-wider min-w-0">

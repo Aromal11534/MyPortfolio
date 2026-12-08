@@ -43,11 +43,11 @@ const links = [
   }"
   @keydown.escape.window="mm = false"
   @click.outside="mm = false"
-  class="fixed top-0 inset-x-0 z-50 pt-3 sm:pt-3.5 pb-1 px-4 sm:px-6 pointer-events-none"
+  class="fixed top-0 inset-x-0 z-50 pt-3.5 pb-1 px-5 sm:px-6 pointer-events-none"
 >
   <!-- Nothing-style Floating Translucent Glassmorphic Bar matching Profile Card -->
   <nav
-    class="pointer-events-auto mx-auto max-w-6xl h-11 nothing-nav backdrop-blur-2xl backdrop-saturate-150 dot-matrix-dark rounded-[3px] px-3.5 sm:px-5 flex items-center justify-between gap-3 sm:gap-6"
+    class="pointer-events-auto mx-auto max-w-6xl h-12 sm:h-11 nothing-nav backdrop-blur-2xl backdrop-saturate-150 dot-matrix-dark rounded-[3px] px-4 sm:px-5 flex items-center justify-between gap-4 sm:gap-6"
     aria-label="Main navigation"
   >
     <!-- Left Dot-Matrix Brand -->
@@ -83,7 +83,7 @@ const links = [
         ))}
       </ul>
 
-      <div class="flex items-center gap-0.5 sm:gap-1.5 shrink-0 text-body">
+      <div class="flex items-center gap-1 sm:gap-1.5 shrink-0 text-body">
         <!-- Resume PDF Outline Icon -->
         <a
           href={portfolioContent.profile.resumePdf}
@@ -157,20 +157,20 @@ const links = [
     id="mobile-nav-menu"
     x-show="mm"
     x-cloak
-    class="md:hidden pointer-events-auto mx-auto max-w-6xl mt-1.5 max-h-[calc(100dvh-4.75rem)] overflow-y-auto nothing-nav-mobile backdrop-blur-2xl backdrop-saturate-150 dot-matrix-dark rounded-[3px] px-4 py-2"
+    class="md:hidden pointer-events-auto mx-auto max-w-6xl mt-2 max-h-[calc(100dvh-5.25rem)] overflow-y-auto nothing-nav-mobile backdrop-blur-2xl backdrop-saturate-150 dot-matrix-dark rounded-[3px] px-5 py-2.5"
   >
     <ul class="flex flex-col divide-y divide-dotted divide-[var(--border-dotted)] font-mono text-xs uppercase tracking-wider text-body">
-      <li><a href="/#work" @click="mm=false" class="block py-2.5 hover:text-ink transition-colors">PROJECTS</a></li>
-      <li><a href="/#capabilities" @click="mm=false" class="block py-2.5 hover:text-ink transition-colors">STACK</a></li>
-      <li><a href="/#experience" @click="mm=false" class="block py-2.5 hover:text-ink transition-colors">EXPERIENCE</a></li>
-      <li><a href="/#education" @click="mm=false" class="block py-2.5 hover:text-ink transition-colors">CREDENTIALS</a></li>
-      <li><a href="/#contact" @click="mm=false" class="block py-2.5 hover:text-ink transition-colors">CONTACT</a></li>
+      <li><a href="/#work" @click="mm=false" class="block py-3 hover:text-ink transition-colors">PROJECTS</a></li>
+      <li><a href="/#capabilities" @click="mm=false" class="block py-3 hover:text-ink transition-colors">STACK</a></li>
+      <li><a href="/#experience" @click="mm=false" class="block py-3 hover:text-ink transition-colors">EXPERIENCE</a></li>
+      <li><a href="/#education" @click="mm=false" class="block py-3 hover:text-ink transition-colors">CREDENTIALS</a></li>
+      <li><a href="/#contact" @click="mm=false" class="block py-3 hover:text-ink transition-colors">CONTACT</a></li>
       <li>
         <a
           href="/projects"
           @click="mm=false"
           class:list={[
-            'block py-2.5 hover:text-ink transition-colors',
+            'block py-3 hover:text-ink transition-colors',
             isActive('/projects') ? 'text-ink font-semibold' : '',
           ]}
         >
@@ -182,7 +182,7 @@ const links = [
           href="/blog"
           @click="mm=false"
           class:list={[
-            'block py-2.5 hover:text-ink transition-colors',
+            'block py-3 hover:text-ink transition-colors',
             isActive('/blog') ? 'text-ink font-semibold' : '',
           ]}
         >
@@ -194,7 +194,7 @@ const links = [
           href="/profile"
           @click="mm=false"
           class:list={[
-            'block py-2.5 hover:text-ink transition-colors',
+            'block py-3 hover:text-ink transition-colors',
             isActive('/profile') ? 'text-ink font-semibold' : '',
           ]}
         >
