@@ -300,7 +300,7 @@ const fsSeed = {
   id="peel-terminal-drawer"
   data-seed={JSON.stringify(fsSeed)}
   aria-label="Full Screen Linux Terminal"
-  class="fixed inset-0 w-screen h-screen z-50 translate-x-full transition-transform duration-300 ease-out"
+  class="fixed inset-x-0 top-0 h-screen h-dvh z-[60] translate-x-full transition-transform duration-300 ease-out"
 >
   <!-- Minimal Edge Tab -->
   <button
@@ -309,7 +309,7 @@ const fsSeed = {
     aria-label="Open terminal"
     aria-expanded="false"
     title="Terminal (Ctrl+`)"
-    class="absolute right-full top-1/2 -translate-y-1/2 w-7 py-2.5 bg-[var(--bg-elevated)] text-[var(--ink-muted)] hover:text-[var(--ink)] border border-r-0 border-[var(--border-elevated)] hover:border-[var(--border-elevated-hover)] rounded-l-[3px] flex items-center justify-center cursor-pointer active:cursor-grabbing select-none touch-none transition-colors"
+    class="absolute right-full bottom-6 sm:bottom-auto sm:top-1/2 sm:-translate-y-1/2 w-6 sm:w-7 py-2 sm:py-2.5 bg-[var(--bg-elevated)] text-[var(--ink-muted)] hover:text-[var(--ink)] border border-r-0 border-[var(--border-elevated)] hover:border-[var(--border-elevated-hover)] rounded-l-[3px] shadow-md sm:shadow-none flex items-center justify-center cursor-pointer active:cursor-grabbing select-none touch-none transition-colors"
   >
     <svg
       class="w-3.5 h-3.5"
@@ -329,7 +329,7 @@ const fsSeed = {
       id="peel-terminal-close"
       type="button"
       aria-label="Exit terminal"
-      class="absolute top-3 right-4 z-10 text-xs text-[var(--tty-close)] hover:text-[var(--tty-ink)] transition-colors cursor-pointer select-none"
+      class="absolute top-2.5 right-3 sm:top-3 sm:right-4 z-10 px-2.5 py-1.5 sm:px-2 sm:py-1 rounded-[3px] border border-[var(--tty-border)] sm:border-0 bg-[var(--tty-bg)]/90 sm:bg-transparent text-xs text-[var(--tty-close)] hover:text-[var(--tty-ink)] transition-colors cursor-pointer select-none"
     >
       exit
     </button>
@@ -337,12 +337,12 @@ const fsSeed = {
     <!-- Scrollable Console Stream (output + inline bash prompt) -->
     <div
       id="tty-screen"
-      class="flex-1 overflow-y-auto p-4 sm:p-5 text-[13px] leading-[1.55] bg-[var(--tty-bg)] text-[var(--tty-ink)] cursor-text transition-colors duration-200"
+      class="flex-1 overflow-y-auto p-3.5 sm:p-5 text-xs sm:text-[13px] leading-[1.55] bg-[var(--tty-bg)] text-[var(--tty-ink)] cursor-text transition-colors duration-200"
     >
-      <div id="tty-output" class="space-y-0.5 pr-12"></div>
+      <div id="tty-output" class="space-y-0.5 pr-14 sm:pr-12"></div>
 
-      <form id="tty-form" class="flex items-center gap-0 mt-0.5">
-        <span class="shrink-0 select-none whitespace-pre"><span class="text-[var(--tty-green)]">aromal@syncify</span>:<span id="tty-cwd" class="text-[var(--tty-blue)]">~</span>$ </span>
+      <form id="tty-form" class="flex flex-wrap items-baseline gap-x-0 gap-y-0.5 mt-1">
+        <span class="shrink-0 select-none whitespace-pre text-[13px]"><span class="text-[var(--tty-green)]">aromal@syncify</span>:<span id="tty-cwd" class="text-[var(--tty-blue)]">~</span>$ </span>
         <input
           id="tty-input"
           type="text"
@@ -350,17 +350,17 @@ const fsSeed = {
           autocapitalize="off"
           spellcheck="false"
           aria-label="Terminal prompt"
-          class="flex-1 min-w-[8ch] bg-transparent text-[var(--tty-ink)] caret-[var(--tty-ink)] focus:outline-none p-0 m-0 border-0 font-mono text-[13px]"
+          class="flex-1 min-w-[min(100%,14ch)] bg-transparent text-[var(--tty-ink)] caret-[var(--tty-ink)] focus:outline-none p-0 m-0 border-0 font-mono text-base sm:text-[13px]"
         />
       </form>
     </div>
 
     <!-- GNU nano Viewer / Editor Overlay -->
     <div id="tty-nano" class="hidden absolute inset-0 z-20 bg-[var(--tty-bg)] text-[var(--tty-ink)] flex-col font-mono select-none transition-colors duration-200">
-      <div class="bg-[var(--tty-inv-bg)] text-[var(--tty-inv-fg)] px-3 py-0.5 flex items-center justify-between gap-4 text-xs font-semibold shrink-0">
-        <span>GNU nano 7.2</span>
+      <div class="bg-[var(--tty-inv-bg)] text-[var(--tty-inv-fg)] px-3 py-1 sm:py-0.5 flex items-center justify-between gap-3 sm:gap-4 text-xs font-semibold shrink-0">
+        <span class="shrink-0">GNU nano 7.2</span>
         <span id="nano-filename" class="truncate"></span>
-        <span id="nano-mode">Read-only</span>
+        <span id="nano-mode" class="shrink-0">Read-only</span>
       </div>
 
       <textarea
@@ -368,10 +368,10 @@ const fsSeed = {
         readonly
         spellcheck="false"
         aria-label="Read-only file viewer"
-        class="flex-1 w-full bg-[var(--tty-bg)] text-[var(--tty-ink)] caret-[var(--tty-ink)] p-3 sm:p-4 text-[13px] leading-[1.55] font-mono resize-none focus:outline-none border-0 select-text transition-colors duration-200"
+        class="flex-1 w-full bg-[var(--tty-bg)] text-[var(--tty-ink)] caret-[var(--tty-ink)] p-3 sm:p-4 text-base sm:text-[13px] leading-[1.55] font-mono resize-none focus:outline-none border-0 select-text transition-colors duration-200"
       ></textarea>
 
-      <form id="nano-search-form" class="hidden bg-[var(--tty-bar)] border-t border-[var(--tty-border)] px-3 py-1.5 items-center gap-2 text-xs shrink-0">
+      <form id="nano-search-form" class="hidden bg-[var(--tty-bar)] border-t border-[var(--tty-border)] px-3 py-2 sm:py-1.5 items-center gap-2 text-xs shrink-0">
         <span class="text-[var(--tty-ink)] font-semibold shrink-0">Search:</span>
         <input
           id="nano-search-input"
@@ -379,17 +379,17 @@ const fsSeed = {
           autocomplete="off"
           spellcheck="false"
           aria-label="Search inside file"
-          class="flex-1 bg-transparent text-[var(--tty-ink)] caret-[var(--tty-ink)] focus:outline-none font-mono text-xs"
+          class="flex-1 min-w-0 bg-transparent text-[var(--tty-ink)] caret-[var(--tty-ink)] focus:outline-none font-mono text-base sm:text-xs"
         />
-        <span class="text-[var(--tty-dim)] text-[11px] shrink-0">Enter find · Esc cancel</span>
+        <span class="hidden sm:inline text-[var(--tty-dim)] text-[11px] shrink-0">Enter find · Esc cancel</span>
       </form>
 
-      <div id="nano-save-prompt" class="hidden bg-[var(--tty-bar)] border-t border-[var(--tty-border)] px-3 py-1.5 flex-wrap items-center justify-between gap-2 text-xs shrink-0">
+      <div id="nano-save-prompt" class="hidden bg-[var(--tty-bar)] border-t border-[var(--tty-border)] px-3 py-2 sm:py-1.5 flex-wrap items-center justify-between gap-2 text-xs shrink-0">
         <span class="text-[var(--tty-ink)] font-semibold">Save modified buffer to ~/message.txt?</span>
         <div class="flex items-center gap-2">
-          <button type="button" data-nano-save="yes" class="px-2 py-0.5 bg-[var(--tty-inv-bg)] text-[var(--tty-inv-fg)] font-semibold cursor-pointer">Y Yes</button>
-          <button type="button" data-nano-save="no" class="px-2 py-0.5 bg-[var(--tty-btn-bg)] text-[var(--tty-ink)] hover:bg-[var(--tty-btn-hover)] cursor-pointer">N No</button>
-          <button type="button" data-nano-save="cancel" class="px-2 py-0.5 text-[var(--tty-muted)] hover:text-[var(--tty-ink)] cursor-pointer">Esc Cancel</button>
+          <button type="button" data-nano-save="yes" class="px-2.5 py-1 sm:px-2 sm:py-0.5 bg-[var(--tty-inv-bg)] text-[var(--tty-inv-fg)] font-semibold cursor-pointer">Y Yes</button>
+          <button type="button" data-nano-save="no" class="px-2.5 py-1 sm:px-2 sm:py-0.5 bg-[var(--tty-btn-bg)] text-[var(--tty-ink)] hover:bg-[var(--tty-btn-hover)] cursor-pointer">N No</button>
+          <button type="button" data-nano-save="cancel" class="px-2.5 py-1 sm:px-2 sm:py-0.5 text-[var(--tty-muted)] hover:text-[var(--tty-ink)] cursor-pointer">Esc Cancel</button>
         </div>
       </div>
 
@@ -397,15 +397,15 @@ const fsSeed = {
         <span id="nano-status" class="px-2 py-0.5 bg-[var(--tty-inv-bg)] text-[var(--tty-inv-fg)] text-xs font-semibold empty:hidden"></span>
       </div>
 
-      <div class="px-3 pb-2.5 pt-1 grid grid-cols-2 sm:grid-cols-4 gap-x-4 gap-y-1 text-xs shrink-0 border-t border-[var(--tty-border)]">
-        <button type="button" data-nano-act="help" class="text-left hover:text-[var(--tty-ink)] text-[var(--tty-muted)] cursor-pointer"><span class="bg-[var(--tty-inv-bg)] text-[var(--tty-inv-fg)] px-1 font-semibold mr-1.5">^G</span>Help</button>
-        <button type="button" data-nano-act="whereis" class="text-left hover:text-[var(--tty-ink)] text-[var(--tty-muted)] cursor-pointer"><span class="bg-[var(--tty-inv-bg)] text-[var(--tty-inv-fg)] px-1 font-semibold mr-1.5">^W</span>Where Is</button>
-        <button id="nano-write-btn" type="button" data-nano-act="write" class="text-left hover:text-[var(--tty-ink)] text-[var(--tty-dim)] cursor-pointer"><span data-nano-key class="bg-[var(--tty-inv-dim-bg)] text-[var(--tty-inv-dim-fg)] px-1 font-semibold mr-1.5">^O</span>Write Out</button>
-        <button type="button" data-nano-act="pos" class="text-left hover:text-[var(--tty-ink)] text-[var(--tty-muted)] cursor-pointer"><span class="bg-[var(--tty-inv-bg)] text-[var(--tty-inv-fg)] px-1 font-semibold mr-1.5">^C</span>Cur Pos</button>
-        <button type="button" data-nano-act="exit" class="text-left hover:text-[var(--tty-ink)] text-[var(--tty-muted)] cursor-pointer"><span class="bg-[var(--tty-inv-bg)] text-[var(--tty-inv-fg)] px-1 font-semibold mr-1.5">^X</span>Exit</button>
-        <button type="button" data-nano-act="prev" class="text-left hover:text-[var(--tty-ink)] text-[var(--tty-muted)] cursor-pointer"><span class="bg-[var(--tty-inv-bg)] text-[var(--tty-inv-fg)] px-1 font-semibold mr-1.5">^Y</span>Prev Page</button>
-        <button type="button" data-nano-act="next" class="text-left hover:text-[var(--tty-ink)] text-[var(--tty-muted)] cursor-pointer"><span class="bg-[var(--tty-inv-bg)] text-[var(--tty-inv-fg)] px-1 font-semibold mr-1.5">^V</span>Next Page</button>
-        <button id="nano-cut-btn" type="button" data-nano-act="cut" class="text-left hover:text-[var(--tty-ink)] text-[var(--tty-dim)] cursor-pointer"><span data-nano-key class="bg-[var(--tty-inv-dim-bg)] text-[var(--tty-inv-dim-fg)] px-1 font-semibold mr-1.5">^K</span>Cut</button>
+      <div class="px-3 pb-3 sm:pb-2.5 pt-1.5 sm:pt-1 grid grid-cols-2 sm:grid-cols-4 gap-x-3 sm:gap-x-4 gap-y-1.5 sm:gap-y-1 text-xs shrink-0 border-t border-[var(--tty-border)]">
+        <button type="button" data-nano-act="help" class="py-1 sm:py-0 text-left hover:text-[var(--tty-ink)] text-[var(--tty-muted)] cursor-pointer"><span class="bg-[var(--tty-inv-bg)] text-[var(--tty-inv-fg)] px-1 font-semibold mr-1.5">^G</span>Help</button>
+        <button type="button" data-nano-act="whereis" class="py-1 sm:py-0 text-left hover:text-[var(--tty-ink)] text-[var(--tty-muted)] cursor-pointer"><span class="bg-[var(--tty-inv-bg)] text-[var(--tty-inv-fg)] px-1 font-semibold mr-1.5">^W</span>Where Is</button>
+        <button id="nano-write-btn" type="button" data-nano-act="write" class="py-1 sm:py-0 text-left hover:text-[var(--tty-ink)] text-[var(--tty-dim)] cursor-pointer"><span data-nano-key class="bg-[var(--tty-inv-dim-bg)] text-[var(--tty-inv-dim-fg)] px-1 font-semibold mr-1.5">^O</span>Write Out</button>
+        <button type="button" data-nano-act="pos" class="py-1 sm:py-0 text-left hover:text-[var(--tty-ink)] text-[var(--tty-muted)] cursor-pointer"><span class="bg-[var(--tty-inv-bg)] text-[var(--tty-inv-fg)] px-1 font-semibold mr-1.5">^C</span>Cur Pos</button>
+        <button type="button" data-nano-act="exit" class="py-1 sm:py-0 text-left hover:text-[var(--tty-ink)] text-[var(--tty-muted)] cursor-pointer"><span class="bg-[var(--tty-inv-bg)] text-[var(--tty-inv-fg)] px-1 font-semibold mr-1.5">^X</span>Exit</button>
+        <button type="button" data-nano-act="prev" class="py-1 sm:py-0 text-left hover:text-[var(--tty-ink)] text-[var(--tty-muted)] cursor-pointer"><span class="bg-[var(--tty-inv-bg)] text-[var(--tty-inv-fg)] px-1 font-semibold mr-1.5">^Y</span>Prev Page</button>
+        <button type="button" data-nano-act="next" class="py-1 sm:py-0 text-left hover:text-[var(--tty-ink)] text-[var(--tty-muted)] cursor-pointer"><span class="bg-[var(--tty-inv-bg)] text-[var(--tty-inv-fg)] px-1 font-semibold mr-1.5">^V</span>Next Page</button>
+        <button id="nano-cut-btn" type="button" data-nano-act="cut" class="py-1 sm:py-0 text-left hover:text-[var(--tty-ink)] text-[var(--tty-dim)] cursor-pointer"><span data-nano-key class="bg-[var(--tty-inv-dim-bg)] text-[var(--tty-inv-dim-fg)] px-1 font-semibold mr-1.5">^K</span>Cut</button>
       </div>
     </div>
   </div>
@@ -731,12 +731,30 @@ const fsSeed = {
       outHtml('<span class="text-[var(--tty-dim)]">Type <span class="text-[var(--tty-ink)]">help</span> for available commands &amp; examples, or <span class="text-[var(--tty-ink)]">neofetch</span> for an overview.</span>');
     }
 
+    function syncDrawerViewport() {
+      if (!isOpen || !window.visualViewport) {
+        drawer.style.height = '';
+        drawer.style.top = '';
+        return;
+      }
+      var vv = window.visualViewport;
+      drawer.style.height = Math.round(vv.height) + 'px';
+      drawer.style.top = Math.round(vv.offsetTop) + 'px';
+      scrollBottom();
+    }
+
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', syncDrawerViewport);
+      window.visualViewport.addEventListener('scroll', syncDrawerViewport);
+    }
+
     function setOpen(next) {
       isOpen = next;
       drawer.style.transition = '';
       drawer.style.transform = '';
       if (isOpen) {
         printMotd();
+        syncDrawerViewport();
         if (panel) {
           panel.removeAttribute('inert');
           panel.setAttribute('aria-hidden', 'false');
@@ -751,6 +769,7 @@ const fsSeed = {
         var hadFocus = panel && panel.contains(document.activeElement);
         drawer.classList.remove('translate-x-0');
         drawer.classList.add('translate-x-full');
+        syncDrawerViewport();
         if (panel) {
           panel.setAttribute('inert', '');
           panel.setAttribute('aria-hidden', 'true');
@@ -1422,36 +1441,58 @@ const fsSeed = {
         });
 
         var html = [
-          '<span class="text-[var(--tty-green)] font-semibold">GNU bash, version 5.2.21(1)-release — Commands &amp; Examples</span>',
-          '<span class="text-[var(--tty-dim)]">Run `man &lt;cmd&gt;` or `help &lt;cmd&gt;` for detailed usage.</span>',
+          '<div class="text-[var(--tty-green)] font-semibold">GNU bash, version 5.2.21(1)-release — Commands &amp; Examples</div>',
+          '<div class="text-[var(--tty-dim)]">Run `man &lt;cmd&gt;` or `help &lt;cmd&gt;` for detailed usage.</div>',
+        ];
+        var plain = [
+          'GNU bash, version 5.2.21(1)-release — Commands & Examples',
+          'Run `man <cmd>` or `help <cmd>` for detailed usage.',
         ];
 
         groups.forEach(function (grp) {
-          html.push('');
-          html.push('<span class="text-[var(--tty-amber)] font-semibold">[ ' + escapeHtml(grp.toUpperCase()) + ' ]</span>');
+          plain.push('');
+          html.push('<div class="mt-3 text-[var(--tty-amber)] font-semibold">[ ' + escapeHtml(grp.toUpperCase()) + ' ]</div>');
+          plain.push('[ ' + grp.toUpperCase() + ' ]');
           byGroup[grp].forEach(function (d) {
-            var syn = d.syntax.padEnd(31, ' ');
             var exStr = d.examples.join('  ·  ');
             html.push(
-              '  <span class="text-[var(--tty-ink)] font-semibold">' + escapeHtml(syn) + '</span> ' +
-              '<span class="text-[var(--tty-muted)]">' + escapeHtml(d.desc) + '</span>'
+              '<div class="pl-1 sm:pl-2 sm:flex sm:gap-3 mt-0.5">' +
+                '<span class="text-[var(--tty-ink)] font-semibold block sm:inline-block sm:w-[30ch] sm:shrink-0">' + escapeHtml(d.syntax) + '</span>' +
+                '<span class="text-[var(--tty-muted)] block sm:inline pl-2 sm:pl-0">' + escapeHtml(d.desc) + '</span>' +
+              '</div>' +
+              '<div class="pl-3 sm:pl-4 text-[11px] sm:text-xs">' +
+                '<span class="text-[var(--tty-dim)]">ex:</span> <span class="text-[var(--tty-blue)]">' + escapeHtml(exStr) + '</span>' +
+              '</div>'
             );
-            html.push(
-              '    <span class="text-[var(--tty-dim)]">ex:</span> <span class="text-[var(--tty-blue)]">' + escapeHtml(exStr) + '</span>'
-            );
+            plain.push('  ' + d.syntax.padEnd(31, ' ') + d.desc);
+            plain.push('    ex: ' + exStr);
           });
         });
 
-        html.push('');
-        html.push('<span class="text-[var(--tty-amber)] font-semibold">[ SHELL PIPES, REDIRECTS, GLOBBING &amp; SHORTCUTS ]</span>');
-        html.push('  <span class="text-[var(--tty-ink)] font-semibold">Pipes (|)                      </span> <span class="text-[var(--tty-blue)]">cat skills.json | grep -i docker  ·  projects | grep -i ai | wc -l</span>');
-        html.push('  <span class="text-[var(--tty-ink)] font-semibold">Chaining (;, &amp;&amp;, ||)           </span> <span class="text-[var(--tty-blue)]">cd projects &amp;&amp; ls -la  ·  cat nope.txt || echo "fallback"  ·  pwd; date</span>');
-        html.push('  <span class="text-[var(--tty-ink)] font-semibold">Redirection (&gt;, &gt;&gt;)            </span> <span class="text-[var(--tty-blue)]">projects public &gt; /tmp/repos.txt  ·  echo "extra" &gt;&gt; /tmp/repos.txt</span>');
-        html.push('  <span class="text-[var(--tty-ink)] font-semibold">Globs &amp; Env ($VAR)             </span> <span class="text-[var(--tty-blue)]">wc -l notes/*.md  ·  cat education/*.txt  ·  echo "Hi $USER ($THEME)"</span>');
-        html.push('  <span class="text-[var(--tty-ink)] font-semibold">History Replay                 </span> <span class="text-[var(--tty-blue)]">!! (last cmd)  ·  !3 (run history #3)  ·  ↑ / ↓ arrows</span>');
-        html.push('  <span class="text-[var(--tty-ink)] font-semibold">Keyboard Shortcuts             </span> <span class="text-[var(--tty-muted)]">Tab autocomplete · Ctrl+L clear · Ctrl+C cancel · Ctrl+U clear line · Ctrl+A/E start/end · Ctrl+` toggle · Esc exit</span>');
+        var extra = [
+          ['Pipes (|)', 'cat skills.json | grep -i docker  ·  projects | grep -i ai | wc -l'],
+          ['Chaining (;, &&, ||)', 'cd projects && ls -la  ·  cat nope.txt || echo "fallback"  ·  pwd; date'],
+          ['Redirection (>, >>)', 'projects public > /tmp/repos.txt  ·  echo "extra" >> /tmp/repos.txt'],
+          ['Globs & Env ($VAR)', 'wc -l notes/*.md  ·  cat education/*.txt  ·  echo "Hi $USER ($THEME)"'],
+          ['History Replay', '!! (last cmd)  ·  !3 (run history #3)  ·  ↑ / ↓ arrows'],
+          ['Keyboard Shortcuts', 'Tab autocomplete · Ctrl+L clear · Ctrl+C cancel · Ctrl+U clear line · Ctrl+A/E start/end · Ctrl+` toggle · Esc exit'],
+        ];
 
-        outHtml(html.join('\n'));
+        plain.push('');
+        html.push('<div class="mt-3 text-[var(--tty-amber)] font-semibold">[ SHELL PIPES, REDIRECTS, GLOBBING &amp; SHORTCUTS ]</div>');
+        plain.push('[ SHELL PIPES, REDIRECTS, GLOBBING & SHORTCUTS ]');
+        extra.forEach(function (row, rIdx) {
+          var cls = rIdx === extra.length - 1 ? 'text-[var(--tty-muted)]' : 'text-[var(--tty-blue)]';
+          html.push(
+            '<div class="pl-1 sm:pl-2 sm:flex sm:gap-3 mt-0.5">' +
+              '<span class="text-[var(--tty-ink)] font-semibold block sm:inline-block sm:w-[30ch] sm:shrink-0">' + escapeHtml(row[0]) + '</span>' +
+              '<span class="' + cls + ' block sm:inline pl-2 sm:pl-0 break-words">' + escapeHtml(row[1]) + '</span>' +
+            '</div>'
+          );
+          plain.push('  ' + row[0].padEnd(31, ' ') + row[1]);
+        });
+
+        outHtml(html.join(''), plain.join('\n'));
         return 0;
       },
 
@@ -2360,20 +2401,37 @@ const fsSeed = {
       },
 
       neofetch: function () {
-        var lines = [
-          '<span class="text-[var(--tty-green)] font-semibold">   _____ ___   </span>   <span class="text-[var(--tty-green)] font-semibold">aromal</span>@<span class="text-[var(--tty-green)] font-semibold">syncify</span>',
-          '<span class="text-[var(--tty-green)] font-semibold">  / ___//   |  </span>   --------------',
-          '<span class="text-[var(--tty-green)] font-semibold">  \\__ \\/ /| |  </span>   <span class="text-[var(--tty-blue)]">OS</span>: Ubuntu 24.04.1 LTS x86_64',
-          '<span class="text-[var(--tty-green)] font-semibold"> ___/ / ___ |  </span>   <span class="text-[var(--tty-blue)]">Host</span>: aromal.syncify.in',
-          '<span class="text-[var(--tty-green)] font-semibold">/____/_/  |_|  </span>   <span class="text-[var(--tty-blue)]">Kernel</span>: 6.8.0-45-generic',
-          '                  <span class="text-[var(--tty-blue)]">Shell</span>: bash 5.2.21',
-          '                  <span class="text-[var(--tty-blue)]">Role</span>: Software Developer &amp; Co-Founder',
-          '                  <span class="text-[var(--tty-blue)]">Location</span>: Kerala, IN (UTC+05:30)',
-          '                  <span class="text-[var(--tty-blue)]">Stack</span>: Python, TypeScript, Go, Redis, Docker',
-          '                  <span class="text-[var(--tty-blue)]">Repos</span>: ' + escapeHtml(seed.repoCount || 20) + ' indexed',
-          '                  <span class="text-[var(--tty-blue)]">Theme</span>: ' + escapeHtml(getThemeMode()),
+        var logo = [
+          '   _____ ___  ',
+          '  / ___//   | ',
+          '  \\__ \\/ /| | ',
+          ' ___/ / ___ | ',
+          '/____/_/  |_| ',
         ];
-        outHtml(lines.join('\n'));
+        var info = [
+          ['', '<span class="text-[var(--tty-green)] font-semibold">aromal</span>@<span class="text-[var(--tty-green)] font-semibold">syncify</span>', 'aromal@syncify'],
+          ['', '--------------', '--------------'],
+          ['OS', 'Ubuntu 24.04.1 LTS x86_64', 'Ubuntu 24.04.1 LTS x86_64'],
+          ['Host', 'aromal.syncify.in', 'aromal.syncify.in'],
+          ['Kernel', '6.8.0-45-generic', '6.8.0-45-generic'],
+          ['Shell', 'bash 5.2.21', 'bash 5.2.21'],
+          ['Role', 'Software Developer & Co-Founder', 'Software Developer & Co-Founder'],
+          ['Location', 'Kerala, IN (UTC+05:30)', 'Kerala, IN (UTC+05:30)'],
+          ['Stack', 'Python, TypeScript, Go, Redis, Docker', 'Python, TypeScript, Go, Redis, Docker'],
+          ['Repos', String(seed.repoCount || 20) + ' indexed', String(seed.repoCount || 20) + ' indexed'],
+          ['Theme', getThemeMode(), getThemeMode()],
+        ];
+        var logoHtml = '<pre class="m-0 text-[var(--tty-green)] font-semibold leading-[1.35] shrink-0">' + escapeHtml(logo.join('\n')) + '</pre>';
+        var infoHtml = '<div class="space-y-0.5">' + info.map(function (row) {
+          if (!row[0]) return '<div>' + row[1] + '</div>';
+          return '<div><span class="text-[var(--tty-blue)]">' + escapeHtml(row[0]) + '</span>: ' + escapeHtml(row[1]) + '</div>';
+        }).join('') + '</div>';
+        var plainLines = info.map(function (row, idx) {
+          var l = (logo[idx] || '').padEnd(18, ' ');
+          var r = row[0] ? (row[0] + ': ' + row[2]) : row[2];
+          return l + r;
+        });
+        outHtml('<div class="flex flex-col sm:flex-row sm:items-start gap-3 sm:gap-5">' + logoHtml + infoHtml + '</div>', plainLines.join('\n'));
         return 0;
       },
 
@@ -2785,6 +2843,10 @@ const fsSeed = {
     screen.addEventListener('click', function () {
       var sel = window.getSelection ? window.getSelection().toString() : '';
       if (!sel) input.focus();
+    });
+
+    input.addEventListener('focus', function () {
+      setTimeout(scrollBottom, 220);
     });
 
     if (nanoBuffer) {

@@ -125,14 +125,29 @@
     scroll-behavior: smooth;
     background-color: var(--bg-page);
     color: var(--ink-soft);
+    overflow-x: clip;
   }
 
   body {
     font-family: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
     background-color: var(--bg-page);
     color: var(--ink-soft);
-    overflow-x: hidden;
+    min-height: 100vh;
+    min-height: 100dvh;
+    overflow-x: clip;
     transition: background-color 0.25s ease, color 0.25s ease;
+  }
+
+  .theme-icon-sun {
+    display: none;
+  }
+
+  html.light .theme-icon-moon {
+    display: none;
+  }
+
+  html.light .theme-icon-sun {
+    display: block;
   }
 
   code,

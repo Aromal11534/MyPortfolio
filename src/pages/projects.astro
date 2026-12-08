@@ -13,14 +13,14 @@ const privateCount = githubProjects.filter((r) => r.visibility === 'Private').le
 <Layout title="PROJECTS // S. AROMAL" xData="{ filter: 'all' }">
   <Header activePath="/projects" />
 
-  <main class="pt-24 pb-14 px-5 sm:px-6 bg-page flex-1">
-    <div class="max-w-6xl mx-auto space-y-10">
-      <section class="pb-8 border-b border-dotted border-dotted-theme flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+  <main class="pt-20 sm:pt-24 pb-12 sm:pb-14 px-4 sm:px-6 bg-page flex-1">
+    <div class="max-w-6xl mx-auto space-y-8 sm:space-y-10">
+      <section class="pb-6 sm:pb-8 border-b border-dotted border-dotted-theme flex flex-col lg:flex-row lg:items-end justify-between gap-5 sm:gap-6">
         <div>
           <p class="font-mono text-[11px] uppercase tracking-widest text-subtle mb-2">
             [01] GITHUB INDEX // {publicCount} PUBLIC · {privateCount} PRIVATE
           </p>
-          <h1 class="font-dot text-4xl sm:text-5xl font-bold uppercase text-ink mb-3">
+          <h1 class="font-dot text-[2rem] sm:text-5xl font-bold uppercase text-ink mb-3">
             ALL PROJECTS
           </h1>
           <p class="text-sm sm:text-base text-muted max-w-2xl">
@@ -28,7 +28,7 @@ const privateCount = githubProjects.filter((r) => r.visibility === 'Private').le
           </p>
         </div>
 
-        <div class="flex flex-wrap gap-2">
+        <div class="flex flex-wrap gap-1.5 sm:gap-2">
           {[
             { label: `ALL (${githubProjects.length})`, value: 'all' },
             { label: `PUBLIC (${publicCount})`, value: 'Public' },
@@ -41,9 +41,9 @@ const privateCount = githubProjects.filter((r) => r.visibility === 'Private').le
           ].map((f) => (
             <button
               type="button"
-              @click={`filter = '${f.value}'`}
-              :class={`filter === '${f.value}' ? 'btn-nothing-light' : 'btn-nothing-outline'`}
-              class="px-3.5 py-2 text-[10px] cursor-pointer"
+              @click={`filter = ${JSON.stringify(f.value)}`}
+              :class={`filter === ${JSON.stringify(f.value)} ? 'btn-nothing-light' : 'btn-nothing-outline'`}
+              class="px-3 sm:px-3.5 py-2 text-[10px] cursor-pointer"
             >
               {f.label}
             </button>
@@ -52,16 +52,16 @@ const privateCount = githubProjects.filter((r) => r.visibility === 'Private').le
       </section>
 
       <!-- Flagship Case Study Banner -->
-      <section x-show="filter === 'all' || filter === 'Web & EdTech' || filter === 'Systems & Microservices'" class="nothing-card-elevated p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
+      <section x-show="filter === 'all' || filter === 'Web & EdTech' || filter === 'Systems & Microservices'" class="nothing-card-elevated p-5 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-5 sm:gap-6">
         <div class="space-y-2 max-w-2xl">
           <div class="flex items-center gap-2 font-mono text-[10px] uppercase tracking-widest text-muted">
             <span class="led-dot" aria-hidden="true"></span>
             <span>FLAGSHIP PLATFORM // {flagship.year}</span>
           </div>
-          <h2 class="font-display text-2xl font-bold text-ink">{flagship.title}</h2>
+          <h2 class="font-display text-xl sm:text-2xl font-bold text-ink">{flagship.title}</h2>
           <p class="text-sm text-muted">{flagship.description}</p>
         </div>
-        <div class="flex flex-wrap gap-3 shrink-0">
+        <div class="flex flex-wrap gap-2.5 sm:gap-3 shrink-0">
           <a href={flagship.links.live} target="_blank" rel="noopener noreferrer" class="btn-nothing-outline px-4 py-2 text-[11px]">
             SYNCIFY.IN ↗
           </a>
@@ -72,34 +72,34 @@ const privateCount = githubProjects.filter((r) => r.visibility === 'Private').le
       </section>
 
       <!-- Full GitHub Repositories Grid -->
-      <section class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <section class="grid md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
         {githubProjects.map((repo) => (
           <article
-            x-show={`filter === 'all' || filter === '${repo.visibility}' || filter === '${repo.category}'`}
-            class="nothing-card p-6 flex flex-col justify-between"
+            x-show={`filter === 'all' || filter === ${JSON.stringify(repo.visibility)} || filter === ${JSON.stringify(repo.category)}`}
+            class="nothing-card p-5 sm:p-6 flex flex-col justify-between min-w-0"
           >
             <div>
-              <div class="flex items-center justify-between gap-2 pb-3 mb-4 border-b border-dotted border-dotted-theme font-mono text-[10px] uppercase tracking-wider">
+              <div class="flex items-center justify-between gap-2 pb-3 mb-4 border-b border-dotted border-dotted-theme font-mono text-[10px] uppercase tracking-wider min-w-0">
                 {repo.visibility === 'Private' ? (
-                  <span class="inline-flex items-center gap-1.5 text-body">
-                    <svg class="w-3 h-3 text-[#D71921]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <span class="inline-flex items-center gap-1.5 text-body shrink-0">
+                    <svg class="w-3 h-3 text-[#D71921]" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                       <rect x="5" y="11" width="14" height="10" rx="2" />
                       <path d="M8 11V7a4 4 0 118 0v4" />
                     </svg>
                     <span>PRIVATE</span>
                   </span>
                 ) : (
-                  <span class="text-subtle">PUBLIC</span>
+                  <span class="text-subtle shrink-0">PUBLIC</span>
                 )}
-                <span class="text-dim truncate">{repo.category} · {repo.year}</span>
+                <span class="text-dim min-w-0 truncate">{repo.category} · {repo.year}</span>
               </div>
 
               <h2 class="font-display text-lg font-bold text-ink mb-2 break-words">{repo.name}</h2>
               <p class="text-xs sm:text-sm text-muted leading-relaxed mb-5">{repo.description}</p>
             </div>
 
-            <div class="pt-4 border-t border-dotted border-dotted-theme flex items-center justify-between gap-3 font-mono text-xs">
-              <span class="text-dim truncate">{repo.stack.slice(0, 3).join(' · ')}</span>
+            <div class="pt-4 border-t border-dotted border-dotted-theme flex items-center justify-between gap-3 font-mono text-xs min-w-0">
+              <span class="text-dim min-w-0 truncate">{repo.stack.slice(0, 3).join(' · ')}</span>
               {repo.url ? (
                 <a href={repo.url} target="_blank" rel="noopener noreferrer" class="font-semibold text-ink hover:underline shrink-0">
                   GITHUB ↗

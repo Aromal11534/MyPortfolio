@@ -42,11 +42,12 @@ const links = [
     }
   }"
   @keydown.escape.window="mm = false"
-  class="fixed top-0 inset-x-0 z-50 pt-3.5 pb-1 px-5 sm:px-6 pointer-events-none"
+  @click.outside="mm = false"
+  class="fixed top-0 inset-x-0 z-50 pt-3 sm:pt-3.5 pb-1 px-4 sm:px-6 pointer-events-none"
 >
   <!-- Nothing-style Floating Translucent Glassmorphic Bar matching Profile Card -->
   <nav
-    class="pointer-events-auto mx-auto max-w-6xl h-11 nothing-nav backdrop-blur-2xl backdrop-saturate-150 dot-matrix-dark rounded-[3px] px-4 sm:px-5 flex items-center justify-between gap-6"
+    class="pointer-events-auto mx-auto max-w-6xl h-11 nothing-nav backdrop-blur-2xl backdrop-saturate-150 dot-matrix-dark rounded-[3px] px-3.5 sm:px-5 flex items-center justify-between gap-3 sm:gap-6"
     aria-label="Main navigation"
   >
     <!-- Left Dot-Matrix Brand -->
@@ -58,7 +59,7 @@ const links = [
     </a>
 
     <!-- Right-Aligned Monospace Links + Icons + White/Dark Toggle -->
-    <div class="flex items-center gap-4 sm:gap-5">
+    <div class="flex items-center gap-2 sm:gap-5">
       <ul class="hidden md:flex items-center gap-5 font-mono text-[11px] uppercase tracking-wider text-muted" role="list">
         {links.map((link) => (
           <li>
@@ -82,7 +83,7 @@ const links = [
         ))}
       </ul>
 
-      <div class="flex items-center gap-3 shrink-0 text-body">
+      <div class="flex items-center gap-0.5 sm:gap-1.5 shrink-0 text-body">
         <!-- Resume PDF Outline Icon -->
         <a
           href={portfolioContent.profile.resumePdf}
@@ -90,9 +91,9 @@ const links = [
           rel="noopener noreferrer"
           aria-label="Resume PDF"
           title="Resume PDF"
-          class="hover:text-ink transition-colors"
+          class="w-8 h-8 inline-flex items-center justify-center rounded-[3px] hover:text-ink transition-colors"
         >
-          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6">
+          <svg class="w-4 h-4" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6">
             <path stroke-linecap="round" stroke-linejoin="round" d="M6 2h8l4 4v14a2 2 0 01-2 2H6a2 2 0 01-2-2V4a2 2 0 012-2z" />
             <path stroke-linecap="round" stroke-linejoin="round" d="M14 2v4h4M8 13h8M8 17h5" />
           </svg>
@@ -104,11 +105,11 @@ const links = [
           aria-label="Profile"
           title="Profile"
           class:list={[
-            'hover:text-ink transition-colors',
+            'w-8 h-8 inline-flex items-center justify-center rounded-[3px] hover:text-ink transition-colors',
             isActive('/profile') ? 'text-ink' : '',
           ]}
         >
-          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6">
+          <svg class="w-4 h-4" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6">
             <circle cx="12" cy="8" r="4" />
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 20c0-3.314 3.582-6 8-6s8 2.686 8 6" />
           </svg>
@@ -120,12 +121,12 @@ const links = [
           @click="toggleTheme()"
           :aria-label="isLight ? 'Switch to dark mode' : 'Switch to white mode'"
           :title="isLight ? 'Switch to dark mode' : 'Switch to white mode'"
-          class="hover:text-ink transition-colors cursor-pointer flex items-center justify-center"
+          class="w-8 h-8 hover:text-ink transition-colors cursor-pointer inline-flex items-center justify-center rounded-[3px]"
         >
-          <svg x-show="!isLight" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6">
+          <svg class="w-4 h-4 theme-icon-moon" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6">
             <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z" />
           </svg>
-          <svg x-show="isLight" x-cloak class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6">
+          <svg class="w-4 h-4 theme-icon-sun" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6">
             <circle cx="12" cy="12" r="4" />
             <path stroke-linecap="round" d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
           </svg>
@@ -135,14 +136,15 @@ const links = [
         <button
           type="button"
           @click="mm = !mm"
-          class="md:hidden p-1 text-body hover:text-ink transition-colors"
+          class="md:hidden w-8 h-8 inline-flex items-center justify-center rounded-[3px] text-body hover:text-ink transition-colors cursor-pointer"
           :aria-expanded="mm"
+          aria-controls="mobile-nav-menu"
           aria-label="Toggle menu"
         >
-          <svg x-show="!mm" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+          <svg x-show="!mm" class="w-4 h-4" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M4 12h16M4 17h16" />
           </svg>
-          <svg x-show="mm" x-cloak class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+          <svg x-show="mm" x-cloak class="w-4 h-4" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
           </svg>
         </button>
@@ -152,18 +154,53 @@ const links = [
 
   <!-- Mobile Dropdown -->
   <div
+    id="mobile-nav-menu"
     x-show="mm"
     x-cloak
-    class="md:hidden pointer-events-auto mx-auto max-w-6xl mt-1.5 nothing-nav-mobile backdrop-blur-2xl backdrop-saturate-150 dot-matrix-dark rounded-[3px] px-4 py-3"
+    class="md:hidden pointer-events-auto mx-auto max-w-6xl mt-1.5 max-h-[calc(100dvh-4.75rem)] overflow-y-auto nothing-nav-mobile backdrop-blur-2xl backdrop-saturate-150 dot-matrix-dark rounded-[3px] px-4 py-2"
   >
-    <ul class="flex flex-col gap-2 font-mono text-[11px] uppercase tracking-wider text-body">
-      <li><a href="/#work" @click="mm=false" class="block py-1 hover:text-ink transition-colors">PROJECTS</a></li>
-      <li><a href="/#capabilities" @click="mm=false" class="block py-1 hover:text-ink transition-colors">STACK</a></li>
-      <li><a href="/#experience" @click="mm=false" class="block py-1 hover:text-ink transition-colors">EXPERIENCE</a></li>
-      <li><a href="/#education" @click="mm=false" class="block py-1 hover:text-ink transition-colors">CREDENTIALS</a></li>
-      <li><a href="/projects" @click="mm=false" class="block py-1 hover:text-ink transition-colors">ALL PROJECTS</a></li>
-      <li><a href="/blog" @click="mm=false" class="block py-1 hover:text-ink transition-colors">NOTES</a></li>
-      <li><a href="/profile" @click="mm=false" class="block py-1 hover:text-ink transition-colors">PROFILE</a></li>
+    <ul class="flex flex-col divide-y divide-dotted divide-[var(--border-dotted)] font-mono text-xs uppercase tracking-wider text-body">
+      <li><a href="/#work" @click="mm=false" class="block py-2.5 hover:text-ink transition-colors">PROJECTS</a></li>
+      <li><a href="/#capabilities" @click="mm=false" class="block py-2.5 hover:text-ink transition-colors">STACK</a></li>
+      <li><a href="/#experience" @click="mm=false" class="block py-2.5 hover:text-ink transition-colors">EXPERIENCE</a></li>
+      <li><a href="/#education" @click="mm=false" class="block py-2.5 hover:text-ink transition-colors">CREDENTIALS</a></li>
+      <li><a href="/#contact" @click="mm=false" class="block py-2.5 hover:text-ink transition-colors">CONTACT</a></li>
+      <li>
+        <a
+          href="/projects"
+          @click="mm=false"
+          class:list={[
+            'block py-2.5 hover:text-ink transition-colors',
+            isActive('/projects') ? 'text-ink font-semibold' : '',
+          ]}
+        >
+          ALL PROJECTS
+        </a>
+      </li>
+      <li>
+        <a
+          href="/blog"
+          @click="mm=false"
+          class:list={[
+            'block py-2.5 hover:text-ink transition-colors',
+            isActive('/blog') ? 'text-ink font-semibold' : '',
+          ]}
+        >
+          NOTES
+        </a>
+      </li>
+      <li>
+        <a
+          href="/profile"
+          @click="mm=false"
+          class:list={[
+            'block py-2.5 hover:text-ink transition-colors',
+            isActive('/profile') ? 'text-ink font-semibold' : '',
+          ]}
+        >
+          PROFILE
+        </a>
+      </li>
     </ul>
   </div>
 </header>

@@ -20,20 +20,20 @@ const nextArticle = blogArticles[(currentIdx + 1) % blogArticles.length];
 <Layout title={`${article.title} // S. AROMAL`} description={article.summary}>
   <Header activePath="/blog" />
 
-  <main class="pt-24 pb-14 px-5 sm:px-6 bg-page flex-1">
-    <article class="max-w-3xl mx-auto nothing-card p-7 sm:p-10 space-y-8">
+  <main class="pt-20 sm:pt-24 pb-12 sm:pb-14 px-4 sm:px-6 bg-page flex-1">
+    <article class="max-w-3xl mx-auto nothing-card p-5 sm:p-10 space-y-6 sm:space-y-8">
       <header class="space-y-4 pb-6 border-b border-dotted border-dotted-theme">
-        <a href="/blog" class="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-muted hover:text-ink">
+        <a href="/blog" class="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-muted hover:text-ink py-1">
           ← ALL NOTES
         </a>
-        <div class="flex items-center gap-3 font-mono text-[11px] uppercase tracking-widest text-muted">
+        <div class="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[11px] uppercase tracking-widest text-muted">
           <span class="led-dot" aria-hidden="true"></span>
           <span>{article.tag} // {article.date} // {article.readTime}</span>
         </div>
         <h1 class="font-display text-2xl sm:text-4xl font-bold text-ink leading-tight">
           {article.title}
         </h1>
-        <p class="text-base text-muted leading-relaxed">{article.summary}</p>
+        <p class="text-sm sm:text-base text-muted leading-relaxed">{article.summary}</p>
         <div class="flex items-center gap-3 pt-2">
           <img src={profile.avatar} alt={profile.name} class="w-9 h-9 rounded-full object-cover grayscale border border-card-theme" />
           <div>

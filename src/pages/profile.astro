@@ -10,28 +10,28 @@ const { profile, contact, personalDetails, metrics } = portfolioContent;
 <Layout title="PROFILE // S. AROMAL" description={personalDetails.bio}>
   <Header activePath="/profile" />
 
-  <main class="pt-24 pb-16 px-5 sm:px-6 bg-page flex-1">
-    <div class="max-w-6xl mx-auto space-y-8">
+  <main class="pt-20 sm:pt-24 pb-12 sm:pb-16 px-4 sm:px-6 bg-page flex-1">
+    <div class="max-w-6xl mx-auto space-y-6 sm:space-y-8">
       <!-- Top Breadcrumb -->
-      <div class="flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-dotted border-dotted-theme">
-        <a href="/" class="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-muted hover:text-ink transition-colors">
+      <div class="flex flex-wrap items-center justify-between gap-3 sm:gap-4 pb-5 sm:pb-6 border-b border-dotted border-dotted-theme">
+        <a href="/" class="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-muted hover:text-ink transition-colors py-1">
           ← BACK TO HOME
         </a>
-        <div class="flex items-center gap-2.5">
-          <a href={profile.resumePdf} target="_blank" rel="noopener noreferrer" class="btn-nothing-outline px-4 py-2 text-[11px]">
+        <div class="flex flex-wrap items-center gap-2 sm:gap-2.5">
+          <a href={profile.resumePdf} target="_blank" rel="noopener noreferrer" class="btn-nothing-outline px-3.5 sm:px-4 py-2 text-[11px]">
             DOWNLOAD CV.PDF ↗
           </a>
-          <a href="/#contact" class="btn-nothing-light px-4 py-2 text-[11px]">
+          <a href="/#contact" class="btn-nothing-light px-3.5 sm:px-4 py-2 text-[11px]">
             CONTACT →
           </a>
         </div>
       </div>
 
       <!-- Identity Dossier Card -->
-      <section class="nothing-card-elevated dot-matrix-dark p-6 sm:p-9">
-        <div class="grid lg:grid-cols-12 gap-8 lg:items-stretch">
+      <section class="nothing-card-elevated dot-matrix-dark p-5 sm:p-9">
+        <div class="grid lg:grid-cols-12 gap-6 sm:gap-8 lg:items-stretch">
           <div class="lg:col-span-4 flex justify-center lg:block lg:relative">
-            <div class="w-full max-w-[320px] lg:max-w-none h-80 lg:h-auto lg:absolute lg:inset-0 rounded-[3px] overflow-hidden border border-card-theme bg-inset">
+            <div class="w-full max-w-[320px] lg:max-w-none h-72 sm:h-80 lg:h-auto lg:absolute lg:inset-0 rounded-[3px] overflow-hidden border border-card-theme bg-inset">
               <img
                 src={profile.avatar}
                 alt={profile.name}
@@ -41,12 +41,12 @@ const { profile, contact, personalDetails, metrics } = portfolioContent;
             </div>
           </div>
 
-          <div class="lg:col-span-8 space-y-6">
+          <div class="lg:col-span-8 space-y-5 sm:space-y-6 min-w-0">
             <div>
               <p class="font-mono text-[11px] uppercase tracking-widest text-subtle mb-2">
                 PERSONAL DOSSIER // PROFILE
               </p>
-              <h1 class="font-dot text-4xl sm:text-5xl font-bold uppercase text-ink mb-2">
+              <h1 class="font-dot text-[2.25rem] sm:text-5xl font-bold uppercase text-ink mb-2">
                 {personalDetails.fullName}
               </h1>
               <p class="font-mono text-xs sm:text-sm uppercase tracking-wider text-body">
@@ -74,17 +74,17 @@ const { profile, contact, personalDetails, metrics } = portfolioContent;
               </div>
               <div>
                 <p class="text-[10px] uppercase tracking-widest text-dim mb-1">INSTAGRAM</p>
-                <a href={contact.instagram} target="_blank" rel="noopener noreferrer" class="text-ink hover:underline">
+                <a href={contact.instagram} target="_blank" rel="noopener noreferrer" class="text-ink hover:underline break-words">
                   @{contact.instagramHandle} ↗
                 </a>
               </div>
               <div>
                 <p class="text-[10px] uppercase tracking-widest text-dim mb-1">GITHUB</p>
-                <a href={contact.github} target="_blank" rel="noopener noreferrer" class="text-ink hover:underline">github.com/Aromal11534 ↗</a>
+                <a href={contact.github} target="_blank" rel="noopener noreferrer" class="text-ink hover:underline break-words">github.com/Aromal11534 ↗</a>
               </div>
               <div>
                 <p class="text-[10px] uppercase tracking-widest text-dim mb-1">LINKEDIN</p>
-                <a href={contact.linkedin} target="_blank" rel="noopener noreferrer" class="text-ink hover:underline">linkedin.com/in/s-aromal ↗</a>
+                <a href={contact.linkedin} target="_blank" rel="noopener noreferrer" class="text-ink hover:underline break-words">linkedin.com/in/s-aromal ↗</a>
               </div>
             </div>
 
@@ -93,14 +93,14 @@ const { profile, contact, personalDetails, metrics } = portfolioContent;
               {metrics.map((m, i) => (
                 <div
                   class:list={[
-                    'px-4 py-3 border-dotted border-dotted-theme',
+                    'px-3.5 py-3 sm:px-4 border-dotted border-dotted-theme',
                     i % 2 === 0 && 'border-r',
                     i < 2 && 'border-b sm:border-b-0',
                     i === 1 && 'sm:border-r',
                   ]}
                 >
                   <p class="font-dot text-2xl font-bold text-ink">{m.value}</p>
-                  <p class="font-mono text-[10px] uppercase tracking-widest text-subtle mt-0.5">{m.label}</p>
+                  <p class="font-mono text-[10px] uppercase tracking-wider sm:tracking-widest text-subtle mt-0.5">{m.label}</p>
                 </div>
               ))}
             </div>

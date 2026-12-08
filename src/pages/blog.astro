@@ -11,12 +11,12 @@ const categories = ['all', ...new Set(blogArticles.map((a) => a.tag))];
 <Layout title="NOTES // S. AROMAL" xData="{ activeCategory: 'all' }">
   <Header activePath="/blog" />
 
-  <main class="pt-24 pb-14 px-5 sm:px-6 bg-page flex-1">
-    <div class="max-w-6xl mx-auto space-y-10">
-      <section class="pb-8 border-b border-dotted border-dotted-theme flex flex-col md:flex-row md:items-end justify-between gap-6">
+  <main class="pt-20 sm:pt-24 pb-12 sm:pb-14 px-4 sm:px-6 bg-page flex-1">
+    <div class="max-w-6xl mx-auto space-y-8 sm:space-y-10">
+      <section class="pb-6 sm:pb-8 border-b border-dotted border-dotted-theme flex flex-col md:flex-row md:items-end justify-between gap-5 sm:gap-6">
         <div>
           <p class="font-mono text-[11px] uppercase tracking-widest text-subtle mb-2">[05] WRITING</p>
-          <h1 class="font-dot text-4xl sm:text-5xl font-bold uppercase text-ink mb-3">
+          <h1 class="font-dot text-3xl sm:text-5xl font-bold uppercase text-ink mb-3">
             FIELD NOTES
           </h1>
           <p class="text-sm sm:text-base text-muted max-w-2xl">
@@ -24,13 +24,13 @@ const categories = ['all', ...new Set(blogArticles.map((a) => a.tag))];
           </p>
         </div>
 
-        <div class="flex flex-wrap gap-2">
+        <div class="flex flex-wrap gap-1.5 sm:gap-2">
           {categories.map((cat) => (
             <button
               type="button"
               @click={`activeCategory = ${JSON.stringify(cat)}`}
               :class={`activeCategory === ${JSON.stringify(cat)} ? 'btn-nothing-light' : 'btn-nothing-outline'`}
-              class="px-4 py-2 text-[11px] cursor-pointer"
+              class="px-3 sm:px-4 py-2 text-[10px] sm:text-[11px] cursor-pointer"
             >
               {cat === 'all' ? 'ALL' : cat.toUpperCase()}
             </button>
@@ -38,12 +38,12 @@ const categories = ['all', ...new Set(blogArticles.map((a) => a.tag))];
         </div>
       </section>
 
-      <section class="grid md:grid-cols-2 gap-6">
+      <section class="grid md:grid-cols-2 gap-4 sm:gap-6">
         {blogArticles.map((item) => (
           <a
             href={`/blog/${item.slug}`}
             x-show={`activeCategory === 'all' || activeCategory === ${JSON.stringify(item.tag)}`}
-            class="nothing-card p-6 sm:p-7 flex flex-col justify-between group"
+            class="nothing-card p-5 sm:p-7 flex flex-col justify-between group"
           >
             <div>
               <div class="flex items-center justify-between gap-2 pb-3 mb-4 border-b border-dotted border-dotted-theme font-mono text-[11px] text-dim">
